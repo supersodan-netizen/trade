@@ -137,7 +137,6 @@ jobs:
               global s
               assert s.count(a)==1
               s=s.replace(a,b)
-          rep("const cases=String.raw" + chr(96), "const cases=String.raw"+chr(96))
           rep("rows:rows.map(x=>({id:x.id,pass:x.pass,...(x.error?{error:x.error}:{})}))","rows:rows.map(x=>({id:x.id,pass:x.pass,...(x.error?{error:x.error,safe:(String(x.detail||'').match(/[A-Z][A-Z0-9_]{3,80}/g)||[]).filter(z=>/^(G4|OP6|R206|RS|D1|TR|SQLITE|AUTH|LEDGER|HOLD|LAB|ERR)/.test(z)).slice(0,8)}:{})}))")
           rep("assert.equal(result.total,15);assert.equal(result.pass,15);","assert.equal(result.total,2);assert.equal(result.pass,2);")
           # Remove other test registrations only; preserve exact functions and assertions.
@@ -152,7 +151,7 @@ jobs:
           test -s "$out/g4bef.json" || { echo G4BEF_DIAGNOSTIC_NO_RECEIPT; exit 1; }
           offline -e 'const a=require("node:assert/strict"),r=require(process.argv[1]);console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,rows:r.rows,W:r.W}));a.equal(r.total,2);a.equal(r.pass,2);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0)' "$out/g4bef.json"
           test "$rc" = 0
-          echo INTEGRAL_R2_G4BEF_2_LAB_NO_W_NO_GAS_NO_DEPLOY
+          echo INTEGRAL_R2B_G4BEF_2_LAB_NO_W_NO_GAS_NO_DEPLOY
 
   historical:
     if: github.repository == 'supersodan-netizen/trade'
@@ -302,7 +301,7 @@ jobs:
             pac=0
             offline "$tmp/auditor/entregas/2026-11-24-D13/a_autoridad/codigo/test_d13_autoridad.cjs" "$out" pa "$tmp/pa.json" >"$tmp/pa.out" 2>"$tmp/pa.err" || pac=$?
             test -s "$tmp/pa.json" || { echo D13PA_NO_RECEIPT; exit 1; }
-            "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify({scope:"D13_PA_AUTHORITY",pass:r.pass,total:r.total,rows:r.filas.map(x=>({id:x.id,pass:x.pass,esperado:x.esperado,observado:x.observado,...(!x.pass?{safe:Object.fromEntries(Object.entries(x.evidencia||{}).filter(([k,v])=>v&&typeof v==='object').map(([k,v])=>[k,{ok:v.ok,code:typeof v.code==='string'&&/^[A-Z_0-9]{1,100}$/.test(v.code)?v.code:'OTHER'}]))}:{})}))}));a.equal(r.modo,"pa");a.equal(r.total,17);a.equal(r.pass,17);a.equal(new Set(r.filas.map(x=>x.id)).size,17);a.ok(r.filas.every(x=>x.pass));' "$tmp/pa.json"
+            "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify({scope:"D13_PA_AUTHORITY",pass:r.pass,total:r.total,rows:r.filas.map(x=>({id:x.id,pass:x.pass,esperado:x.esperado,observado:x.observado,...(!x.pass?{safe:Object.fromEntries(Object.entries(x.evidencia||{}).filter(([k,v])=>v&&typeof v==="object").map(([k,v])=>[k,{ok:v.ok,code:typeof v.code==="string"&&/^[A-Z_0-9]{1,100}$/.test(v.code)?v.code:"OTHER"}]))}:{})}))}));a.equal(r.modo,"pa");a.equal(r.total,17);a.equal(r.pass,17);a.equal(new Set(r.filas.map(x=>x.id)).size,17);a.ok(r.filas.every(x=>x.pass));' "$tmp/pa.json"
             test "$pac" = 0
           )
           group_rc=$?
@@ -310,4 +309,4 @@ jobs:
           echo "HISTORICAL_GROUP H12 rc=$group_rc"
           if [ "$group_rc" -ne 0 ]; then failed_groups=$((failed_groups+1)); fi
           test "$failed_groups" = 0
-          echo INTEGRAL_R2_H12_17_LAB_NO_W_NO_GAS_NO_DEPLOY
+          echo INTEGRAL_R2B_H12_17_LAB_NO_W_NO_GAS_NO_DEPLOY
