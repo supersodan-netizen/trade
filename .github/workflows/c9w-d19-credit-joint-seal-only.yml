@@ -1,0 +1,124 @@
+name: TRADE D19 common credit joint seal LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-credit-joint-seal-only.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: e7e01b39b9885c899ba391334e7f551c2bc0e95c
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Verify pinned delivery and candidate offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
+          test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
+          test "$(git -C private-lab rev-parse HEAD)" = e7e01b39b9885c899ba391334e7f551c2bc0e95c
+          test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_investment_view_lab.cjs)" = 2fe7d426972206f65ec44624dc014c7e1b1bf066
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_investment_view_lab.cjs)" = 230b16b6f9f3ba46a13816aa5cf25fd0892d87d3
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_bot_history_lab.cjs)" = b754250899e6c4ec6dc28bb35b2d53cc26ed0942
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_bot_history_lab.cjs)" = 7ee013262c53b706e76b112e5d51e8522f6edc49
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_cash_ownership_lab.cjs)" = 14358b94ce47ccabfd4c2fdc997b34be590fbc94
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_cash_ownership_lab.cjs)" = 72e7061b212986530fb21951dc92dd073010d76a
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs)" = e7495e058a9500c289ea0ee3e6aa6de992549d60
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_manual_preflight_lab.cjs)" = 229bbdbbbe19f5846be8087f3ad369a63fc448f0
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_manual_projection_lab.cjs)" = fb58849769d6d707aaf079b2456394ab168069c3
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_execute_lab.cjs)" = 68e804d44d7ea6a00f34f3425ac7b09afe0a4e0f
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c1b_authority_overlay_lab.cjs)" = f39fcd3e0d1cfe353605683db08feb8c6293d22c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c1b_cases_lab.inc)" = 599c9ee4459c864ece3f6a748972aa2ee5f94f1e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_rc_profile_lab.cjs)" = 0083110e464ccccb03175364275b96a8e9d3b7f9
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_manual_journal_lab.cjs)" = 5b13759e120ad631ae1dedcacfc7419447204878
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_r206b1_manual_journal_lab.cjs)" = 682c9c38018fe311986e7d09eb2f38c497561ea0
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_identity_prefix_lab.cjs)" = 48d3aae4241f6fa1c569a5bc8c9e4455f73c0227
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c4b_identity_overlay_lab.cjs)" = 8466339d302a4c0c9c8f52ce44db460197f50a03
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c4b_manual_cases_lab.inc)" = ef5258ca34c4a21c5d263818d6c1812cc5c73227
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c4b_bot_cases_lab.inc)" = c579e74326bdb464e914c973f15da61d4c4476f2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_global_identity_lab.cjs)" = 8e2093e7ce758bf233a0a89d1ae8153a5ac0f2f5
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_settlement_input_lab.cjs)" = a69322b6aed14db68f79be94100d970b84ac925e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a1_rc_profile_lab.cjs)" = 6d7c773d7f65afd2f2ad686de51856684343d24b
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_net_dividend_lab.cjs)" = adb7ef0731bc93f01b808418a560d964c0a0d8d0
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c5_net_dividend_overlay_lab.cjs)" = 7a7e34ed19f7a7ffbc07d88aa6624bbc959cb104
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c5_net_dividend_cases_lab.inc)" = 9b9fbd7de9ac457d56b3c91bd41761aaa746f52c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_common_credit_lab.cjs)" = 407c707566e6593719844bde69d6a3b8598ba1f1
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_joint_credit_overlay_lab.cjs)" = 1d4a8567b4e29381f08d7b98a83e26eda4bfd5c8
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_joint_credit_cases_lab.inc)" = 30f9637754b710db5a8be8a0fe26262829b268b9
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_ledger_lab.cjs)" = 8b4a8ecb7252575983c9256b1d7c8ebfdfd62b4c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_projection_lab.cjs)" = f5b92620a41797bd13ac5b8e30cebd3d27d75148
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_projection_lab.cjs)" = c24fbcab305b21b24545db36fd2075c42e16f76e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_credit_projection_grant_lab.cjs)" = 7afea87f60e667da1c19cf02f39567d910323407
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_tr_credit_projection_lab.inc)" = c92ff3d4b518da08bd89113e2d8446bdf5ba51d2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_bot_credit_projection_lab.inc)" = 80d475b451c79c32d7d2c238aa7bf8af52c8f721
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_credit_projection_overlay_lab.cjs)" = 4793ed897cdfd57a27232dcbd3d3d5f9bfa6574f
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_credit_projection_cases_lab.inc)" = 292cd451040fd6f038a5737ffa200a2126458b1f
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_credit_joint_seal_lab.cjs)" = 37fb8ff21f9ab5c56d4b662bde8de8260bdbef8c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_credit_joint_seal_overlay_lab.cjs)" = d1b4f37db83a7bf6f8fbfcf6fbf48fde6d0116c2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_credit_joint_seal_cases_lab.inc)" = 1a576d257d5fba0ee255d7a64c6aa5bfaee4321b
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/audit" "$tmp/out" "$tmp/home"
+          git -C private-lab archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
+          git -C private-audit archive HEAD entregas/2026-11-28-D19 | tar -x -C "$tmp/audit"
+          test -z "$(find "$tmp/src" "$tmp/audit" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          src="$tmp/src"
+          audit="$tmp/audit/entregas/2026-11-28-D19"
+          out="$tmp/out"
+          nodebin=$(command -v node)
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
+          }
+          offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,11);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D19_MANIFEST_11_HASHES_OK")' "$audit"
+          test "$(sha256sum "$src/candidate/Codigo.gs" | cut -d' ' -f1)" = b4415d13b6efcc0036a5220edb9a3f388170a41924031dbd5516b02278aac25b
+          cd "$src"
+          offline -e 'process.env.D19_C1B_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c1b_authority_overlay_lab.cjs" "$src" "$out/overlay.json" >"$out/build.stdout" 2>"$out/build.stderr" || { grep -Eo 'C1B_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/build.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/overlay.json"
+          offline -e 'process.env.D19_C4B_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c4b_identity_overlay_lab.cjs" "$src" "$out/c4b.json" >"$out/c4b.stdout" 2>"$out/c4b.stderr" || { grep -Eo 'C4B_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/c4b.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/c4b.json"
+          offline -e 'process.env.D19_C5_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c5_net_dividend_overlay_lab.cjs" "$src" "$out/c5.json" >"$out/c5.stdout" 2>"$out/c5.stderr" || { grep -Eo 'C5_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/c5.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/c5.json"
+          offline -e 'process.env.D19_JOINT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_joint_credit_overlay_lab.cjs" "$src" "$out/joint.json" >"$out/joint.stdout" 2>"$out/joint.stderr" || { grep -Eo 'D19J_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/joint.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/joint.json"
+          offline -e 'process.env.D19_PROJECTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_credit_projection_overlay_lab.cjs" "$src" "$out/projection.json" >"$out/projection.stdout" 2>"$out/projection.stderr" || { grep -Eo 'D19JP_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/projection.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/projection.json"
+          offline -e 'process.env.D19_SEAL_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_credit_joint_seal_overlay_lab.cjs" "$src" "$out/seal.json" >"$out/seal.stdout" 2>"$out/seal.stderr" || { grep -Eo 'D19JS_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/seal.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/seal.json"
+          rc=0
+          offline "$src/lab/trade-integrated-baseline/test_d19_credit_joint_seal_generated_lab.cjs" "$src" "$out/receipt.json" >"$out/receipt.stdout" 2>"$out/receipt.stderr" || rc=1
+          if test -s "$out/receipt.json"; then
+            offline -e 'const r=require(process.argv[1]),a=require("node:assert/strict");console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:r.rows.filter(x=>!x.pass).map(x=>({id:x.id,error:x.error,diagnostic:(String(x.detail||"").match(/(?:D19JS|D19JP|D19J|D19C4B|OP6|TX1|TRP|SQLITE|TX2B|G4B|G3B|AUTH|D10|RS2C)_[A-Z0-9_]+/)||[])[0]||null})),W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.total,15);a.equal(r.pass,15);a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE")' "$out/receipt.json"
+          else
+            echo D19_SEAL_NO_RECEIPT
+            grep -Eo 'D19JS_[A-Z0-9_]+|OP6_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError|MODULE_NOT_FOUND|SQLITE_[A-Z_]+|[a-z_]+generated_lab.cjs:[0-9]+' "$out/receipt.stderr" | head -10 || true
+            exit 1
+          fi
+          test "$rc" = 0
+          echo D19_SEAL_15_COMMON_CREDIT_LAB_NO_W_NO_GAS_NO_DEPLOY
