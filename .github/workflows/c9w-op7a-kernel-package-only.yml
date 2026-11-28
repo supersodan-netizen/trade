@@ -1,0 +1,50 @@
+name: TRADE OP7a pinned kernel package LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-op7a-kernel-package-only.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Pinned private candidate read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 902267efea4b8d98801ac3c1a446d18b26d15632
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Validate deterministic package and tamper cases offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-lab rev-parse HEAD)" = 902267efea4b8d98801ac3c1a446d18b26d15632
+          test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_kernel_package_lab.cjs)" = e6805e9b3a2edd5466c10c6986d84a9616fb5917
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7a_kernel_package_lab.cjs)" = f8060c4945e3d7e4cc45a87156b12f23c233983a
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/home"
+          git -C private-lab archive HEAD lab/trade-integrated-baseline | tar -x -C "$tmp/src"
+          test -z "$(find "$tmp/src" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          nodebin=$(command -v node)
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
+          }
+          rc=0
+          offline "$tmp/src/lab/trade-integrated-baseline/test_op7a_kernel_package_lab.cjs" "$tmp/receipt.json" >"$tmp/stdout" 2>"$tmp/stderr" || rc=$?
+          if ! test -s "$tmp/receipt.json"; then echo OP7A_NO_RECEIPT; exit 1; fi
+          offline -e 'const a=require("node:assert/strict"),r=require(process.argv[1]),p=r.package;console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:r.rows.filter(x=>!x.pass).map(x=>({id:x.id,error:x.error})),package:{sourceCommit:p.sourceCommit,manifestSha256:p.manifestSha256,files:p.files,dynamicRequireSites:p.dynamicRequireSites,executionAuthorized:p.executionAuthorized,deployable:p.deployable},W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.total,18);a.equal(r.pass,18);a.equal(new Set(r.rows.map(x=>x.id)).size,18);a.equal(p.files,32);a.equal(p.deployable,false);a.equal(p.executionAuthorized,false);a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE")' "$tmp/receipt.json"
+          test "$rc" = 0
+          echo OP7A_18_PINNED_PACKAGE_LAB_NO_W_NO_GAS_NO_DEPLOY
