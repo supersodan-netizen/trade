@@ -1,0 +1,77 @@
+name: TRADE D19 C2b.2 BOT history LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-bot-history-only.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 44438d350c4ec671e4ff69b0c76e6e23e47eeddd
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Verify pinned delivery and candidate offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
+          test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
+          test "$(git -C private-lab rev-parse HEAD)" = 44438d350c4ec671e4ff69b0c76e6e23e47eeddd
+          test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_investment_view_lab.cjs)" = 2fe7d426972206f65ec44624dc014c7e1b1bf066
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_investment_view_lab.cjs)" = 230b16b6f9f3ba46a13816aa5cf25fd0892d87d3
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_bot_history_lab.cjs)" = b754250899e6c4ec6dc28bb35b2d53cc26ed0942
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_bot_history_lab.cjs)" = 7ee013262c53b706e76b112e5d51e8522f6edc49
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/audit" "$tmp/out" "$tmp/home"
+          git -C private-lab archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
+          git -C private-audit archive HEAD entregas/2026-11-28-D19 | tar -x -C "$tmp/audit"
+          test -z "$(find "$tmp/src" "$tmp/audit" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          src="$tmp/src"
+          audit="$tmp/audit/entregas/2026-11-28-D19"
+          out="$tmp/out"
+          nodebin=$(command -v node)
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
+          }
+          offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,11);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D19_MANIFEST_11_HASHES_OK")' "$audit"
+          test "$(sha256sum "$src/candidate/Codigo.gs" | cut -d' ' -f1)" = b4415d13b6efcc0036a5220edb9a3f388170a41924031dbd5516b02278aac25b
+          cd "$src"
+          rc=0
+          offline "$src/lab/trade-integrated-baseline/test_d19_bot_history_lab.cjs" "$src" "$audit" "$out/view.json" >"$out/view.stdout" 2>"$out/view.stderr" || rc=$?
+          if test -s "$out/view.json"; then
+            offline -e 'const a=require("node:assert/strict"),r=require(process.argv[1]);console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:r.rows.filter(x=>!x.pass).map(x=>({id:x.id,error:x.error,diagnostic:(x.detail.match(/(?:D19|OP5B|D15|C2B)_[A-Z0-9_]+/)||[])[0]||null})),manifest:r.manifest,W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.total,14);a.equal(r.pass,14);a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE")' "$out/view.json"
+          else
+            echo D19_C2B2_NO_RECEIPT
+            grep -Eo 'D19[BH]?_[A-Z0-9_]+|OP5B_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/view.stderr" | head -10 || true
+            exit 1
+          fi
+          test "$rc" = 0
+          echo D19_C2B2_14_BOT_HISTORY_LAB_NO_W_NO_GAS_NO_DEPLOY
