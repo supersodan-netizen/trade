@@ -1,0 +1,365 @@
+name: TRADE G4b H3 targeted convergence LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-two-cycle-convergence-h3.yml']
+permissions:
+  contents: read
+jobs:
+  historical:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Pinned canonical source read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 36ec5545a504f2a8031c4d1754d1fc36675e8f63
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-source
+      - name: Pinned private materialized baseline read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 48a00016186e5b0ff67691617ec23abc6b33b49c
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - name: Pinned auditor D13 read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: e561059a9bb91e1322170c2ec3848f5db0463cd4
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-auditor
+      - name: Pinned parent authority read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: ce66089b1b051870d792346ac58f71394202b6b7
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-parent
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: D14 PT plus OP3c-T complete regression offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-source rev-parse HEAD)" = 36ec5545a504f2a8031c4d1754d1fc36675e8f63
+          test "$(git -C private-source rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          test "$(git -C private-lab rev-parse HEAD)" = 48a00016186e5b0ff67691617ec23abc6b33b49c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs)" = 04c037fa0be51b67cd1c98734e60b11e36fc44f2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_buy_source.cjs)" = bb753f755868c7c1610a4e9f18bc111b8663f177
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_recovery_source.cjs)" = a0cff670b27567d1558794114e06506e79d9b83e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_source.cjs)" = 6f6fde50fcf7507c64131f3a5de18527ced1b3d0
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/q2_fixture_lab.cjs)" = e54a79779c726765b550cbfd53cda8162a418e7e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d12_r16_r19.cjs)" = c8fc580a987e6ec5e03acd4e8a35512922cf7c97
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d12_t9.cjs)" = eb196904a8d1e38e5131a10cf94fd39c6e87baf3
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_recovery.cjs)" = d8a76904d8b73202663847da7468e8c75bf6d5ce
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_stop.cjs)" = d3ca338da8da6d938b204f6b510f25bd40a04bcd
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_stop_admission.cjs)" = 96742e057e70f29f8ed8cb6d07e8c91ba76100e3
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_pb_stop.cjs)" = ec49651864253a77eb0a3c383b6a2f3cddfe4538
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_q1.cjs)" = e86bf304ef0f94f222b0e0f42370a32cc2d7b700
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_q2.cjs)" = e2ac7b1ceb233ffbc9ee1c69f7dba2f0a92a727e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_recovery_scan.cjs)" = 2fc24199cf5d6812740b8fcf765c9fc11c0717ff
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_rs2c3_mutants.cjs)" = c2746c94d8792fb27bffb36a9e578852992ee2bd
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_tx2b_projection.cjs)" = 4b4118d7b726d6adca83ced3770be594205d45d6
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_authentic_with_projection.cjs)" = aa1644aaf9dbbdf579b4bca51d61a1c63320bc6c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_projection_lab.cjs)" = c24fbcab305b21b24545db36fd2075c42e16f76e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_cash_source.cjs)" = c0c15470a3360723866b21ea6cd133b81d1d4257
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_cash.cjs)" = c2f7b1efc1ecff7d4b3cafabb9a77081a249f9f3
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_reconciliation_source.cjs)" = 5279c2f2ba0ec4d52c25f401b1206a817c57e50e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_reconciliation.cjs)" = 7de01239271c6c0678583fa69df599965bc20db7
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_receipt_source.cjs)" = 2f93b803cc0c0125e4b1960a3e39a8a812a7c3a6
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_receipt.cjs)" = faf8214a82ca5d64b773864c816ad26b4dc87590
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_recovery_callers_source.cjs)" = 5b9182ab7eb88389a89ff2d1b585f2b523ead200
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_recovery_callers.cjs)" = 2936db8ee1c7760298d80afaaf3f887b2739eace
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d14_stop_gate.cjs)" = e20e9e3eca4ae22c59ea8d10548f622671624d7e
+          test "$(git -C private-parent rev-parse HEAD)" = ce66089b1b051870d792346ac58f71394202b6b7
+          test "$(git -C private-parent rev-parse HEAD:lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs)" = 901d8a294181b7c3ab3c455a208c411cab9c16fc
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_op3c_source.cjs)" = 4e4fcffb3fdf27064b3c85b487134b4526fb6b40
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d14_op3c_trail.cjs)" = bc5192cba116ea9a494de88720488d7c29573e2b
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_queue_source.cjs)" = c10a8c778906e4d13fb88234b22900e83cfff677
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_queue.cjs)" = 37faf302dff90d1278089df2271ecf39757791f2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_queue_projection_source.cjs)" = 6adb2489214c4979997d480ab7dda5143546dbe2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_queue_projection.cjs)" = acb822cd1b049e42a17e6a3ebaed9b78608f478a
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d15_h5_ready.cjs)" = 62585478cfda1864bca2027aaea1f1a539b6b492
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_queue_adversarial.cjs)" = 8286fa01a7f96e62788bc883b26979d3ccb2bac9
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_buy_preflight_h6_source.cjs)" = 455b25a0132e70bd73132e74aa949aca11c5b912
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d15_gas_effects_fixture.cjs)" = a0dc15eed353e3a803e3d2fa8ee007ea39ea3cd6
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_buy_preflight_h6.cjs)" = 074b4a10a164b2df3df18cda88eabebdf47cce93
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_plan_lab.cjs)" = fde48b1ef28420b45eb7ba7013477763417a4555
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_settlement_plan_lab.cjs)" = d99d32f0988b0d4af740098d64ecb14a02c8c5e6
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_ledger_lab.cjs)" = 8b4a8ecb7252575983c9256b1d7c8ebfdfd62b4c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_settlement_ledger_lab.cjs)" = 00bebe73d098af5d656bf342d4bd159479c749ad
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/gate" "$tmp/home" "$tmp/auditor" "$tmp/parent"
+          test "$(git -C private-auditor rev-parse HEAD)" = e561059a9bb91e1322170c2ec3848f5db0463cd4
+          test "$(git -C private-auditor rev-parse HEAD:entregas/2026-11-24-D13/c_t9/codigo/test_c_t9.cjs)" = a4d629b441c23087a57b92d7ef993c3c3a1124d0
+          test "$(git -C private-auditor rev-parse HEAD:entregas/2026-11-24-D13/c_t9/codigo/lockshm.py)" = ddf716d1069a3df7475b30c585fdc1ec72bc5385
+          test "$(git -C private-auditor rev-parse HEAD:entregas/2026-11-24-D13/a_autoridad/codigo/test_d13_autoridad.cjs)" = 7b154dc41ae879dfd4ff8aaf1737b65dd3a2a668
+          git -C private-auditor archive HEAD entregas/2026-11-24-D13/c_t9/codigo/test_c_t9.cjs entregas/2026-11-24-D13/c_t9/codigo/lockshm.py entregas/2026-11-24-D13/a_autoridad/codigo/test_d13_autoridad.cjs | tar -x -C "$tmp/auditor"
+          python3 -I - "$tmp/auditor/entregas/2026-11-24-D13/c_t9/codigo/test_c_t9.cjs" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]); s=p.read_text()
+          a="A.init(db, { cashCents:"
+          assert s.count(a)==1
+          p.write_text(s.replace(a,"A.init(db, { instanceId: 'LAB-INSTANCIA-PRUEBAS', cashCents:"))
+          PY
+          python3 -I - "$tmp/auditor/entregas/2026-11-24-D13/a_autoridad/codigo/test_d13_autoridad.cjs" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]); s=p.read_text()
+          a="A.init(db, { ...(instanceId ?"
+          assert s.count(a)==1
+          s=s.replace(a,"A.init(db, { labMode: 'AUTHORITY_ONLY_FIXTURE', ...(instanceId ?")
+          a="alta(db, [a1]); ejecutar(db, a1); const a2 = aprob(db, { orderId: 'O2', ticker: 'DEF', epoch: 1 })"
+          b="alta(db, [a1]); const e1=ejecutar(db, a1); if(!e1.ok||e1.v!=='COMMITTED')throw Error('D13_C1_FIRST_COMMIT'); K.watch='D13-C1-WATCH'; db.prepare('INSERT INTO v_principal VALUES(?,?,?)').run('watch',K.watch,'WATCHER'); require(path.resolve(dir,'pa1_resident_fixture_lab.cjs')).protect(A,db,(who,op,args)=>A.createBoundaryD10(db).request(req(who==='operator'?'op':who,op,args)),'ABC'); const a2 = aprob(db, { orderId: 'O2', ticker: 'DEF', epoch: 1 })"
+          assert s.count(a)==1
+          p.write_text(s.replace(a,b))
+          PY
+          git -C private-source archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
+          git -C private-lab archive HEAD lab/c9w-full-d11-x03 lab/c9w-full-d11-strict-q1 lab/trade-integrated-baseline | tar -x -C "$tmp/gate"
+          git -C private-parent archive HEAD lab/trade-integrated-baseline | tar -x -C "$tmp/parent"
+          test -z "$(find "$tmp/src" "$tmp/gate" "$tmp/parent" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          nodebin=$(command -v node)
+          base="$tmp/gate/lab/c9w-full-d11-x03"
+          tools="$tmp/gate/lab/c9w-full-d11-strict-q1"
+          out="$tmp/gate/lab/trade-integrated-baseline"
+          export EXPECTED_AUTHORITY_SHA256="$(git -C private-lab show HEAD:lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs | sha256sum | cut -d' ' -f1)"
+          export EXPECTED_PROJECTOR_SHA256="$(git -C private-lab show HEAD:lab/trade-integrated-baseline/tx2b_projection_lab.cjs | sha256sum | cut -d' ' -f1)"
+          test "$(sha256sum "$out/authority_c9w_tx1_d10.cjs" | cut -d' ' -f1)" = "$EXPECTED_AUTHORITY_SHA256"
+          test "$(sha256sum "$out/tx2b_projection_lab.cjs" | cut -d' ' -f1)" = "$EXPECTED_PROJECTOR_SHA256"
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH=/usr/bin:/bin HOME="$tmp/home" "$nodebin" "$@"
+          }
+          sha256sum "$out/authority_c9w_tx1_d10.cjs" | awk '{print "RC1_AUTHORITY_SHA256=" $1}'
+          # Collect independent suite receipts even when one suite fails; a
+          # nonzero result from ANY suite still fails the whole job.
+          failed_groups=0
+          set +e
+          (
+            set -euo pipefail
+            test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_pb_stop.cjs)" = ec49651864253a77eb0a3c383b6a2f3cddfe4538
+            pbc=0
+            offline "$out/test_pb_stop.cjs" "$out" pb "$tmp/pb.json" >"$tmp/pb.out" 2>"$tmp/pb.err" || pbc=$?
+            test -s "$tmp/pb.json" || { echo PB_NO_RECEIPT; exit 1; }
+            "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify({scope:"D13_PB_STOP_SENTINEL_ADAPTED_LAB",pass:r.pass,total:r.total,rows:r.filas.map(x=>({id:x.id,pass:x.pass,esperado:x.esperado,observado:x.observado,codigo:/^[A-Z0-9_]+$/.test(x.codigo||"")?x.codigo:null}))}));a.equal(r.modo,"pb");a.equal(r.total,13);a.equal(r.pass,13);a.equal(new Set(r.filas.map(x=>x.id)).size,13);a.ok(r.filas.every(x=>x.pass));' "$tmp/pb.json"
+            test "$pbc" = 0
+          )
+          group_rc=$?
+          set -e
+          echo "HISTORICAL_GROUP H04 rc=$group_rc"
+          if [ "$group_rc" -ne 0 ]; then failed_groups=$((failed_groups+1)); fi
+          set +e
+          (
+            set -euo pipefail
+            pac=0
+            offline "$tmp/auditor/entregas/2026-11-24-D13/a_autoridad/codigo/test_d13_autoridad.cjs" "$out" pa "$tmp/pa.json" >"$tmp/pa.out" 2>"$tmp/pa.err" || pac=$?
+            test -s "$tmp/pa.json" || { echo D13PA_NO_RECEIPT; exit 1; }
+            "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify({scope:"D13_PA_AUTHORITY",pass:r.pass,total:r.total,rows:r.filas.map(x=>({id:x.id,pass:x.pass,esperado:x.esperado,observado:x.observado}))}));a.equal(r.modo,"pa");a.equal(r.total,17);a.equal(r.pass,17);a.equal(new Set(r.filas.map(x=>x.id)).size,17);a.ok(r.filas.every(x=>x.pass));' "$tmp/pa.json"
+            test "$pac" = 0
+          )
+          group_rc=$?
+          set -e
+          echo "HISTORICAL_GROUP H12 rc=$group_rc"
+          if [ "$group_rc" -ne 0 ]; then failed_groups=$((failed_groups+1)); fi
+          set +e
+          (
+            set -euo pipefail
+            for mode in congelado pt_h5; do
+              if [ "$mode" = congelado ]; then dir="$tmp/parent/lab/trade-integrated-baseline"; else dir="$out"; fi
+              g=0
+              offline "$out/test_d14_stop_gate.cjs" "$dir" "$mode" "$tmp/g-$mode.json" >"$tmp/g-$mode.out" 2>"$tmp/g-$mode.err" || g=$?
+              test -s "$tmp/g-$mode.json" || { echo D14_PG1_NO_RECEIPT; exit 1; }
+              "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify(r));a.equal(r.scope,"D14_A2_STOP_GATE_LAB");a.equal(r.modo,process.argv[2]);a.equal(r.total,15);a.equal(r.pass,15);a.equal(r.filas.length,15);a.equal(new Set(r.filas.map(x=>x.id)).size,15);a.ok(r.filas.every(x=>x.pass));a.equal(r.physicalWrites,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");if(r.modo==="congelado"){a.equal(r.proyector,"1d8e27268e10740467c64ba650f73e48b01f8ef1c11f1ec4fcec8f1b5e9c2d40");a.equal(r.autoridad,"f3895a4d40bf077b07453b2202a0c5b077d9765d1ffcb642de468ed42e8725b2");}else{a.equal(r.autoridad,process.env.EXPECTED_AUTHORITY_SHA256);a.equal(r.proyector,process.env.EXPECTED_PROJECTOR_SHA256);}' "$tmp/g-$mode.json" "$mode"
+              test "$g" = 0
+            done
+          )
+          group_rc=$?
+          set -e
+          echo "HISTORICAL_GROUP H20 rc=$group_rc"
+          if [ "$group_rc" -ne 0 ]; then failed_groups=$((failed_groups+1)); fi
+          set +e
+          (
+            set -euo pipefail
+            qp=0
+            offline "$out/test_operational_queue_projection.cjs" "$tmp/src" >"$tmp/qp.json" 2>"$tmp/qp.err" || qp=$?
+            test -s "$tmp/qp.json" || {
+              echo OP3CQ2_NO_RECEIPT
+              "$nodebin" -e 'const s=require("node:fs").readFileSync(process.argv[1],"utf8");console.log(JSON.stringify({diagnostic:"OP3CQ2_SETUP_FAILURE",safe:[...new Set((s.match(/(?:OP3CQ2_[A-Z_]+|ERR_ASSERTION|SyntaxError|ReferenceError|TypeError|MODULE_NOT_FOUND)/g)||[]))],frames:[...new Set([...s.matchAll(/(?:operational_queue_projection_source|test_operational_queue_projection)\.cjs:\d+:\d+/g)].map(x=>x[0]))]}));' "$tmp/qp.err"
+              exit 1
+            }
+            "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify({scope:r.scope,manifest:r.manifest,pass:r.pass,total:r.total,rows:r.rows.map(x=>({id:x.id,pass:x.pass,error:x.error})),W:r.W}));a.equal(r.scope,"OP3CQ2_PROJECTION_OBSERVATION_LAB");a.equal(r.total,20);a.equal(r.pass,20);a.equal(r.rows.length,20);a.equal(new Set(r.rows.map(x=>x.id)).size,20);a.ok(r.rows.every(x=>x.pass));a.equal(r.manifest.parentSourceSha256,"a145b3b3f94620b3b9f7f800ef0e2c1c217f41035b35e26a736e8ba8f8e64367");a.equal(r.manifest.rollbackByteExact,true);a.equal(r.manifest.physicalWrites,0);a.equal(r.manifest.certifiesP0,0);a.equal(r.manifest.transportInstalled,false);a.equal(r.manifest.deployable,false);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");' "$tmp/qp.json"
+            test "$qp" = 0
+          )
+          group_rc=$?
+          set -e
+          echo "HISTORICAL_GROUP H23 rc=$group_rc"
+          if [ "$group_rc" -ne 0 ]; then failed_groups=$((failed_groups+1)); fi
+          set +e
+          (
+            set -euo pipefail
+            h5=0
+            offline "$out/test_d15_h5_ready.cjs" "$out" pt_h5 "$tmp/h5.json" >"$tmp/h5.out" 2>"$tmp/h5.err" || h5=$?
+            test -s "$tmp/h5.json" || { echo D15_H5_NO_RECEIPT; exit 1; }
+            "$nodebin" -e 'const a=require("node:assert/strict"),f=require("node:fs"),r=JSON.parse(f.readFileSync(process.argv[1]));console.log(JSON.stringify(r));a.equal(r.scope,"D15_H5_READY_STOP_LAB");a.equal(r.modo,"pt_h5");a.equal(r.filas.length,11);a.equal(new Set(r.filas.map(x=>x.id)).size,11);a.equal(r.incoherencias,0);a.equal(r.autoridad,process.env.EXPECTED_AUTHORITY_SHA256);a.equal(r.physicalWrites,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");' "$tmp/h5.json"
+            test "$h5" = 0
+          )
+          group_rc=$?
+          set -e
+          echo "HISTORICAL_GROUP H25 rc=$group_rc"
+          if [ "$group_rc" -ne 0 ]; then failed_groups=$((failed_groups+1)); fi
+          test "$failed_groups" = 0
+          echo G4BEF_H3_5_HISTORICAL_GROUPS_LAB_NO_W_NO_GAS_NO_DEPLOY
+  extensions:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Pinned audited baseline read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: f7a0c17a6979c4cedcb5f077fb331e991e56941e
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-source
+      - name: Pinned auditor delivery read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - name: Pinned G4b.2a candidate read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 48a00016186e5b0ff67691617ec23abc6b33b49c
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Verify G4b.2a and affected authority suites offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-source rev-parse HEAD)" = f7a0c17a6979c4cedcb5f077fb331e991e56941e
+          test "$(git -C private-audit rev-parse HEAD)" = 08496f786a2233c4633ed7224410d8165a906a0d
+          test "$(git -C private-lab rev-parse HEAD)" = 48a00016186e5b0ff67691617ec23abc6b33b49c
+          test "$(git -C private-source rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/audit" "$tmp/team" "$tmp/out" "$tmp/home"
+          git -C private-source archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
+          git -C private-audit archive HEAD entregas/2026-11-27-D18 | tar -x -C "$tmp/audit"
+          git -C private-lab archive HEAD lab/trade-integrated-baseline | tar -x -C "$tmp/team"
+          test -z "$(find "$tmp/src" "$tmp/audit" "$tmp/team" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          nodebin=$(command -v node)
+          audit="$tmp/audit/entregas/2026-11-27-D18"
+          src="$tmp/src"
+          out="$tmp/out"
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
+          }
+          offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,15);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D18_MANIFEST_15_HASHES_OK")' "$audit"
+          test "$(sha256sum "$src/lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs" | cut -d' ' -f1)" = 30c7c2125a200eda93d111f73de48306c5bf30d6ade5761a90dabdd155b9c72f
+          c="$audit/codigo"
+          run_checked() {
+            local name="$1"; shift
+            if ! offline "$@" >"$out/$name.stdout" 2>"$out/$name.stderr"; then echo "D18_STEP_FAILED $name"; exit 1; fi
+          }
+          lab="$tmp/team/lab/trade-integrated-baseline"
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs)" = 04c037fa0be51b67cd1c98734e60b11e36fc44f2
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d18_stop_residente_lab.cjs)" = 5b5cf9fcf35706e0a50c50c4c05256d12be54b87
+          echo "PA1_AUTHORITY_SHA256 $(sha256sum "$lab/authority_c9w_tx1_d10.cjs" | cut -d' ' -f1)"
+          echo "PA1_RESIDENT_SHA256 $(sha256sum "$lab/d18_stop_residente_lab.cjs" | cut -d' ' -f1)"
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_sale_origin_lab.cjs)" = dd8605aa3bee72fe838c99cd7501d25a3e6f9cc8
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g3a_stop_sale_origin_lab.cjs)" = 04960835d68db5f8bd571becf31123fb06e70c82
+          echo "G3_ORIGIN_SHA256 $(sha256sum "$lab/operational_stop_sale_origin_lab.cjs" | cut -d' ' -f1)"
+          echo "G3_INPUT_FIXTURE_SHA256 $(sha256sum "$lab/test_operational_settlement_input_lab.cjs" | cut -d' ' -f1)"
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_plan_lab.cjs)" = 21c68ca14c3c1f64d804070c4fd3386535614784
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g3b_stop_close_plan_lab.cjs)" = 6652e71220f273482bf6890da6561fcbdaa276a5
+          echo "G3B_PLAN_SHA256 $(sha256sum "$lab/operational_stop_close_plan_lab.cjs" | cut -d' ' -f1)"
+          # Each suite runs once; always retain a sanitized receipt, never print source or error stacks.
+          run_suite() {
+            local name="$1" expected="$2"; shift 2
+            local rc=0
+            offline "$@" >"$out/$name.stdout" 2>"$out/$name.stderr" || rc=$?
+            if test -s "$out/$name.json"; then
+              offline -e 'const fs=require("node:fs"),a=require("node:assert/strict");const r=JSON.parse(fs.readFileSync(process.argv[1]));console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:(r.rows||[]).filter(x=>!x.pass).map(x=>({id:x.id,error:x.error||x.errorCode||null})),W:r.W}));a.equal(r.total,Number(process.argv[2]));a.equal(r.pass,r.total);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");' "$out/$name.json" "$expected"
+            else
+              if [ "$name" = g4bef ]; then
+                grep -E '^\{"scope":"G4BEF_HARNESS_DIAGNOSTIC",' "$out/$name.stdout" || true
+              fi
+              offline -e 'const fs=require("node:fs"),a=require("node:assert/strict");const lines=fs.readFileSync(process.argv[1],"utf8").trim().split("\n"),r=JSON.parse(lines[lines.length-1]);console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:(r.rows||[]).filter(x=>!x.pass).map(x=>({id:x.id,error:x.error||x.errorCode||null})),W:r.W}));a.equal(r.total,Number(process.argv[2]));a.equal(r.pass,r.total);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");' "$out/$name.stdout" "$expected" 2>/dev/null || { echo "PA1_SUITE_FAILED $name"; return 1; }
+            fi
+            test "$rc" = 0
+          }
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_execute_lab.cjs)" = 68e804d44d7ea6a00f34f3425ac7b09afe0a4e0f
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_fold_lab.cjs)" = 235b5967fb6ea6abea72bac57a10041ed7dfc3bd
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4a_stop_close_native_lab.cjs)" = 358b63015c83561dc843d2e0e3d5d388434e1f1c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_projection_lab.cjs)" = c24fbcab305b21b24545db36fd2075c42e16f76e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b_bot_close_projection_lab.cjs)" = dcfa60a1a622e8d9ef01baf4ee438d0a05f7a599
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_economic_prefix_lab.cjs)" = 54809130f2a343c0eaf980ebf54a8b7455dbabfd
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_projection_lab.cjs)" = f5b92620a41797bd13ac5b8e30cebd3d27d75148
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b_tr_close_projection_lab.cjs)" = e22eafd394c85a5facc29759bf55b415628c65cf
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_scope_lab.cjs)" = 4a12a075517b190e380b256ad63fee8bb948ddca
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_plan_lab.cjs)" = 21c68ca14c3c1f64d804070c4fd3386535614784
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_stop_scope_lab.cjs)" = 4d697fe4ce8311636c03fb121b5d136d0aa78cc8
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_durable_disposition_lab.cjs)" = bb7d9a36f38041857344bfc24353b42c379805d0
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_close_archive_lab.cjs)" = 9f42037c7e9ed1911b48a531dada358ea91c686a
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_historical_archive_lab.cjs)" = a14f1de69272b4d431368405c14a86feba262667
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_close_consumption_lab.cjs)" = 9439c62d5e4acb84e96a6d27abd7430c7e2edd77
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_consumption_lab.cjs)" = 905d8efd32ebd0f928228dd6a79c0e2ea2df9e25
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_current_snapshot_lab.cjs)" = f1923c4b42cadf5c9e251de7f54dc54ae6d8594f
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d18_stop_residente_lab.cjs)" = 5b5cf9fcf35706e0a50c50c4c05256d12be54b87
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_next_cycle_lab.cjs)" = ef621a1e0266e4d82fd0f59a53a62bce7841d9f5
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_next_cycle_stage_lab.cjs)" = dedc4b45c906bbc59ba146d9ad821d8f033ec5ce
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_cycle_projection_prefix_lab.cjs)" = 56eaefd98d3b7b5ecae2079396981d051d4c537c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_next_cycle_prefix_lab.cjs)" = dc9d9ec4827b5e4a51b2205c5ab7379913fa16ac
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_native_second_buy_lab.cjs)" = d91053a377f20e76ca422030ff9244c942744007
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_native_second_projection_lab.cjs)" = ecb260960dcceee28d96a11e47ebe49d5260c395
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_native_second_close_lab.cjs)" = 9fac9de97aa857846ca7e622f5c4fcb8bc04e15e
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_native_second_close_projection_lab.cjs)" = ea1d8dc23e43b22c8c72fca0c77af15d1938b431
+          run_suite g4bs 10 "$lab/test_g4b3_stop_scope_lab.cjs" "$src" "$out/g4bs.json"
+          run_suite g4bt 14 "$lab/test_g4b_tr_close_projection_lab.cjs" "$src" "$out/g4bt.json"
+          run_suite g4bc 14 "$lab/test_g4b_bot_close_projection_lab.cjs" "$src" "$out/g4bc.json"
+          run_suite g4bp 8 "$lab/test_g4b_economic_prefix_lab.cjs" "$src" "$out/g4bp.json"
+          run_suite g4an 12 "$lab/test_g4a_stop_close_native_lab.cjs" "$src" "$out/g4an.json"
+          run_suite g4af 12 "$lab/test_g4a_stop_close_fold_lab.cjs" "$src" "$out/g4af.json"
+          run_suite g3a 24 "$lab/test_g3a_stop_sale_origin_lab.cjs" "$src" "$out/g3a.json"
+          run_suite g3b 15 "$lab/test_g3b_stop_close_plan_lab.cjs" "$src" "$out/g3b.json"
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d18_resident_r1.cjs)" = 352616150416623ea48882d8fbaf65a277081154
+          run_suite r1 28 "$lab/test_d18_resident_r1.cjs" "$src" "$audit" "$lab/d18_stop_residente_lab.cjs" "$out/r1.json"
+          echo G4BEF_H3_EXTENSION_REMAINDER_LAB_NO_W_NO_GAS_NO_DEPLOY
