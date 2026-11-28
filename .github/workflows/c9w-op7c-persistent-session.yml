@@ -1,0 +1,73 @@
+name: TRADE OP7c persistent session LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-op7c-persistent-session.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Pinned private candidate read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 386f30c5e047ca83459cfaaecd42739311eb9d3e
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Validate persistent session and OP7b regression offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-lab rev-parse HEAD)" = 386f30c5e047ca83459cfaaecd42739311eb9d3e
+          test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_kernel_package_lab.cjs)" = e6805e9b3a2edd5466c10c6986d84a9616fb5917
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7a_kernel_package_lab.cjs)" = f8060c4945e3d7e4cc45a87156b12f23c233983a
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_process_boundary_lab.cjs)" = 6fdfc6cb1fdfc777be4f8f562cd0a88adec8f217
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7b_process_boundary_lab.cjs)" = 2177652c079035ced7abff75dd442fce49dba952
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7c_session_driver.cjs)" = 81a618f5d9d3fd1f62a7e462018b28754834de10
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7c_persistent_session_lab.cjs)" = ad0419866979b3b8ccf486fe4219b2e15b67540f
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/home"
+          git -C private-lab archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
+          test -z "$(find "$tmp/src" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          nodebin=$(command -v node)
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
+          }
+          failures=0
+          for suite in op7c op7b; do
+            if [ "$suite" = op7c ]; then
+              testfile=test_op7c_persistent_session_lab.cjs
+              expected=6
+              scope=OP7C_PERSISTENT_SESSION_LAB
+            else
+              testfile=test_op7b_process_boundary_lab.cjs
+              expected=15
+              scope=OP7B_PROCESS_BOUNDARY_LAB
+            fi
+            rc=0
+            offline "$tmp/src/lab/trade-integrated-baseline/$testfile" "$tmp/src" "$tmp/$suite.json" >"$tmp/$suite.stdout" 2>"$tmp/$suite.stderr" || rc=$?
+            if ! test -s "$tmp/$suite.json"; then
+              grep -E '^\{"scope":"OP7[BC]_HARNESS_DIAGNOSTIC"' "$tmp/$suite.stdout" | head -c 1000 || true
+              echo "$suite NO_RECEIPT"
+              failures=$((failures+1))
+              continue
+            fi
+            vr=0
+            offline -e 'const a=require("node:assert/strict"),r=require(process.argv[1]),n=Number(process.argv[2]);console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:r.rows.filter(x=>!x.pass),W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.scope,process.argv[3]);a.equal(r.total,n);a.equal(r.pass,n);a.equal(new Set(r.rows.map(x=>x.id)).size,n);a.ok(r.rows.every(x=>x.pass));a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE")' "$tmp/$suite.json" "$expected" "$scope" || vr=$?
+            if [ "$rc" != 0 ] || [ "$vr" != 0 ]; then failures=$((failures+1)); fi
+          done
+          test "$failures" = 0
+          echo OP7C_6_SESSION_15_OP7B_REGRESSION_LAB_NO_W_NO_GAS_NO_DEPLOY
