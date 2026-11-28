@@ -1,0 +1,55 @@
+name: TRADE OP7b local process boundary LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-op7b-process-boundary-r1-only.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Pinned private candidate read-only checkout
+        uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 0d06c07f2239189623f30afccb617d7561c0b022
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Validate process boundary offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-lab rev-parse HEAD)" = 0d06c07f2239189623f30afccb617d7561c0b022
+          test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_kernel_package_lab.cjs)" = e6805e9b3a2edd5466c10c6986d84a9616fb5917
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7a_kernel_package_lab.cjs)" = f8060c4945e3d7e4cc45a87156b12f23c233983a
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_process_boundary_lab.cjs)" = ac0cd06844e0c0a4bb95be35cdfb725d9294b36c
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op7b_process_boundary_lab.cjs)" = 2177652c079035ced7abff75dd442fce49dba952
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/src" "$tmp/home"
+          git -C private-lab archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
+          test -z "$(find "$tmp/src" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          nodebin=$(command -v node)
+          offline() {
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
+          }
+          rc=0
+          offline "$tmp/src/lab/trade-integrated-baseline/test_op7b_process_boundary_lab.cjs" "$tmp/src" "$tmp/receipt.json" RETRY12 >"$tmp/stdout" 2>"$tmp/stderr" || rc=$?
+          if ! test -s "$tmp/receipt.json"; then
+            grep -E '^\{"scope":"OP7B_HARNESS_DIAGNOSTIC"' "$tmp/stdout" | head -c 1000 || true
+            echo OP7B_NO_RECEIPT; exit 1
+          fi
+          offline -e 'const a=require("node:assert/strict"),r=require(process.argv[1]);console.log(JSON.stringify({scope:r.scope,pass:r.pass,total:r.total,failed:r.rows.filter(x=>!x.pass),W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.scope,"OP7B_PROCESS_BOUNDARY_LAB");a.equal(r.total,1);a.equal(r.pass,1);a.equal(r.rows[0].id,"PB12_LOST_REPLY_RESTART");a.ok(r.rows.every(x=>x.pass));a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE")' "$tmp/receipt.json"
+          test "$rc" = 0
+          echo OP7B_R1_1_LOST_REPLY_RESTART_LAB_NO_W_NO_GAS_NO_DEPLOY
