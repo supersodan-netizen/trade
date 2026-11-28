@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 70945db1be162ebcda9ae9b5f7e555097794f1e7
+          ref: 08f68f3b77398676c0f8b6a39df9b6d4fdf3d51e
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           test "$(git -C private-source rev-parse HEAD)" = f7a0c17a6979c4cedcb5f077fb331e991e56941e
           test "$(git -C private-audit rev-parse HEAD)" = 08496f786a2233c4633ed7224410d8165a906a0d
-          test "$(git -C private-lab rev-parse HEAD)" = 70945db1be162ebcda9ae9b5f7e555097794f1e7
+          test "$(git -C private-lab rev-parse HEAD)" = 08f68f3b77398676c0f8b6a39df9b6d4fdf3d51e
           test "$(git -C private-source rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
@@ -131,6 +131,6 @@ jobs:
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g4b3_native_second_close_projection_lab.cjs)" = ea1d8dc23e43b22c8c72fca0c77af15d1938b431
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_rc_profile_lab.cjs)" = 00d61bf9893a72265daad9387b6200cb082e7369
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a1_rc_profile_lab.cjs)" = 6d7c773d7f65afd2f2ad686de51856684343d24b
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a2_strict_successor_lab.cjs)" = 7bc22a65d25836b319abb93bd312b3490e22ed03
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a2_strict_successor_lab.cjs)" = 4a28591226438476002bdf61ffd5ef1b7fb15bc2
           run_suite op6 12 "$lab/test_op6a2_strict_successor_lab.cjs" "$src" "$out/op6.json"
           echo OP6A2_12_STRICT_SUCCESSOR_LAB_NO_W_NO_GAS_NO_DEPLOY
