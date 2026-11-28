@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: bc3cd7387b95f1cbd82a07905d3add45a34f6df2
+          ref: 5898b2c9c97a1b86378ac7481679e37b7bcfbb0d
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           test "$(git -C private-source rev-parse HEAD)" = f7a0c17a6979c4cedcb5f077fb331e991e56941e
           test "$(git -C private-audit rev-parse HEAD)" = 08496f786a2233c4633ed7224410d8165a906a0d
-          test "$(git -C private-lab rev-parse HEAD)" = bc3cd7387b95f1cbd82a07905d3add45a34f6df2
+          test "$(git -C private-lab rev-parse HEAD)" = 5898b2c9c97a1b86378ac7481679e37b7bcfbb0d
           test "$(git -C private-source rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
@@ -132,6 +132,6 @@ jobs:
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_rc_profile_lab.cjs)" = 4c1b4f46105825968a3050fd91eec6f0081c0f08
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a1_rc_profile_lab.cjs)" = 6d7c773d7f65afd2f2ad686de51856684343d24b
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a2_strict_successor_lab.cjs)" = 4a28591226438476002bdf61ffd5ef1b7fb15bc2
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6b_writer_admission_lab.cjs)" = 655ba6d8bcbfe23acb76e970e6f33af1c6e0dee0
-          run_suite op6 18 "$lab/test_op6b_writer_admission_lab.cjs" "$src" "$out/op6.json"
-          echo OP6B_18_WRITER_ADMISSION_LAB_NO_W_NO_GAS_NO_DEPLOY
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6b_writer_admission_lab.cjs)" = de51ca6836ae660ec8ab3fe0584647578ecc1fe3
+          run_suite op6 2 "$lab/test_op6b_writer_admission_lab.cjs" "$src" "$out/op6.json" RETRY16_19
+          echo OP6B_R1_2_KEY_DRIFT_ROLLBACK_LAB_NO_W_NO_GAS_NO_DEPLOY
