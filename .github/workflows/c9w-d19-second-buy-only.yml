@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 719af25d92a6bb031a0df625e2e18b0e44637bb9
+          ref: deeca466d6d29402d5ee2b3eb14f1f02429e1664
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
           test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
-          test "$(git -C private-lab rev-parse HEAD)" = 719af25d92a6bb031a0df625e2e18b0e44637bb9
+          test "$(git -C private-lab rev-parse HEAD)" = deeca466d6d29402d5ee2b3eb14f1f02429e1664
           test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
@@ -106,7 +106,7 @@ jobs:
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_close_archive_lab.cjs)" = 9f42037c7e9ed1911b48a531dada358ea91c686a
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_close_consumption_overlay_lab.cjs)" = a3daa22d39395682fbe31e85c4ebe65f9fcc7fda
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_next_stage_overlay_lab.cjs)" = 3c78b4ac6959e33a9a594792cdfec4998987abe5
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_overlay_lab.cjs)" = 914fc7a2798e119fdf6b94db1a91fcf8f2f1e0fb
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_overlay_lab.cjs)" = ffd3ba64c3ab68e1ef440d248d5eda5ac1b9bdb7
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           mkdir "$tmp/src" "$tmp/audit" "$tmp/out" "$tmp/home"
