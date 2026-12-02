@@ -1,4 +1,4 @@
-name: TRADE D19 C7 dividend STOP projection archive LAB
+name: TRADE D19 C7 dividend archive and conditional next cycle LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 1464f68e8ce7438c9f9965d19325eade9d4ae3ed
+          ref: da204c1c3124526d6538e7842b6acdfdd155c90b
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
           test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
-          test "$(git -C private-lab rev-parse HEAD)" = 1464f68e8ce7438c9f9965d19325eade9d4ae3ed
+          test "$(git -C private-lab rev-parse HEAD)" = da204c1c3124526d6538e7842b6acdfdd155c90b
           test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
@@ -116,7 +116,8 @@ jobs:
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c7_recovery_overlay_lab.cjs)" = ce52a1aad4016db53d33aa95e8eef56b7ca01f90
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_active_dividend_overlay_lab.cjs)" = b32bb41fd13f6979c8c882415fbb418b2ea20753
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_stop_overlay_lab.cjs)" = ecb407b5d328e940da384b72756a1128d54a1fa9
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_close_archive_overlay_lab.cjs)" = 2e27d999a9bfbe729259f0eacdc0e204e794a14a
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_close_archive_overlay_lab.cjs)" = f8ee65935c0bc13e399dd1250ecb4bcda26ce842
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_next_cycle_overlay_lab.cjs)" = 5e2caeddccb3d22f8002fef967417deceb854db3
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           mkdir "$tmp/src" "$tmp/audit" "$tmp/out" "$tmp/home"
@@ -207,4 +208,8 @@ jobs:
           offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/dividend-archive.json"
           run_case test_d19_dividend_archive_generated_lab 16
           test "$failures" = 0
-          echo D19_C7_DIVIDEND_ARCHIVE_STAGE_LAB_NO_W_NO_GAS_NO_DEPLOY
+          offline -e 'process.env.D19_DIVIDEND_NEXT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_dividend_next_cycle_overlay_lab.cjs" "$src" "$out/dividend-next.json" "$out/dividend-archive.json" >"$out/dividend-next.stdout" 2>"$out/dividend-next.stderr" || { grep -Eo 'D19DN_(BLOCK|ANCHOR|PARENT)_[a-z0-9_]+\.cjs|D19DN_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/dividend-next.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/dividend-next.json"
+          run_case test_d19_dividend_next_generated_lab 21
+          test "$failures" = 0
+          echo D19_C7_DIVIDEND_ARCHIVE_NEXT_STAGE_LAB_NO_W_NO_GAS_NO_DEPLOY
