@@ -1,4 +1,4 @@
-name: TRADE D19 CE02 native second BUY credit LAB
+name: TRADE D19 CM mixed first STOP continuity LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: e937e758e046839d37f9837b86d0b6d2e8f72b55
+          ref: d58a5a4c2becc6ba386feed3fa4673b6a4ea6262
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
           test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
-          test "$(git -C private-lab rev-parse HEAD)" = e937e758e046839d37f9837b86d0b6d2e8f72b55
+          test "$(git -C private-lab rev-parse HEAD)" = d58a5a4c2becc6ba386feed3fa4673b6a4ea6262
           test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
@@ -122,6 +122,8 @@ jobs:
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_active_contribution_overlay_lab.cjs)" = 90579d08be7e84e4a5acd021995bdbdce1878211
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_credit_witness_lab.cjs)" = 6fbe808f0940a9be2cda56cb62ccda2e28e4244f
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_credit_overlay_lab.cjs)" = b5bdf303c6cb1fab6fda79f0c64713c28c43fc16
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_mixed_first_close_acceptance_lab.cjs)" = 7458e03f613fa33ab507ca868639752bc39aac03
+          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE02_EFFECTIVE_RECEIPT_2026-12-03.json)" = c1493eed0386b64762a3f2ed1008538b80ea6fb0
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           mkdir "$tmp/src" "$tmp/audit" "$tmp/out" "$tmp/home"
@@ -220,6 +222,8 @@ jobs:
           offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce02-witness.json"
           offline -e 'process.env.D19_SECOND_BUY_CREDIT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_buy_credit_overlay_lab.cjs" "$src" "$out/ce02.json" "$out/ce02-witness.json" >"$out/ce02.stdout" 2>"$out/ce02.stderr" || { grep -Eo 'D19CE02_(PARENT|ANCHOR|ROLLBACK)_[a-z0-9_]+\.cjs|D19CE02_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce02.stderr" | head -10; exit 1; }
           offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce02.json"
-          run_case test_d19_second_buy_credit_generated_lab 28
+          offline -e 'process.env.D19_MIXED_FIRST_CLOSE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4],process.argv[5]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_mixed_first_close_acceptance_lab.cjs" "$src" "$out/cm.json" "$out/ce02.json" "$src/docs/evidence/73X39J_D19_C7_CE02_EFFECTIVE_RECEIPT_2026-12-03.json" >"$out/cm.stdout" 2>"$out/cm.stderr" || { grep -Eo 'D19CM_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/cm.stderr" | head -10; exit 1; }
+          offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/cm.json"
+          run_case test_d19_mixed_first_close_generated_lab 30
           test "$failures" = 0
-          echo D19_CE02_SECOND_BUY_CREDIT_LAB_NO_W_NO_GAS_NO_DEPLOY
+          echo D19_CM_MIXED_FIRST_CLOSE_LAB_NO_W_NO_GAS_NO_DEPLOY
