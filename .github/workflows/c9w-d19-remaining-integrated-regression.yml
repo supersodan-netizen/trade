@@ -1,0 +1,81 @@
+name: TRADE D19 remaining integrated regression LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-remaining-integrated-regression.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'supersodan-netizen/trade'
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [h12, identity, credit, close, postclose, continuity-inventory]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: e561059a9bb91e1322170c2ec3848f5db0463cd4
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-auditor
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 8874eca44a51cae4affa0e0bdae1aa21e7e40a74
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private offline remaining regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = 8874eca44a51cae4affa0e0bdae1aa21e7e40a74
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_remaining_integrated_regression_lab.sh)" = df0c154c2397c42d66c01eed196080ebf4bfe5af
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_remaining_integrated_regression_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver" '${{ matrix.group }}'
