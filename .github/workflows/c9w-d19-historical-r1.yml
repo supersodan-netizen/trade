@@ -1,0 +1,111 @@
+name: TRADE D19 historical regression LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-historical-r1.yml']
+permissions:
+  contents: read
+jobs:
+  historical:
+    if: github.repository == 'supersodan-netizen/trade'
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [authority, recovery, auditor, source, settlement]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 36ec5545a504f2a8031c4d1754d1fc36675e8f63
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-source
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 956ffad455287f4b8e19043dcef53fab3a1a0cf0
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-history
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: ce66089b1b051870d792346ac58f71394202b6b7
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-parent
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: e561059a9bb91e1322170c2ec3848f5db0463cd4
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-auditor
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7398b4d7e15792ddec762094d34cb41740b3585d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private offline historical regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = 7398b4d7e15792ddec762094d34cb41740b3585d
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_consolidated_historical_r1_lab.sh)" = a34acfdd89a196730145e4c90615f03e4c59ebb4
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_consolidated_historical_r1_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver" '${{ matrix.group }}'
