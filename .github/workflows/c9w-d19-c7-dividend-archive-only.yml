@@ -1,5 +1,5 @@
 # CE04b static assembly only, no execution of assembled modules, no W, no GAS, no deploy.
-name: TRADE D19 CE04b focal functional LAB R3
+name: TRADE D19 CE04b focal functional LAB R4
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 5d4987d81b68b6a71d4141a461cc822d3733936d
+          ref: 3a62b015d190a983d6157491e7e10e9f423be957
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
           test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
-          test "$(git -C private-lab rev-parse HEAD)" = 5d4987d81b68b6a71d4141a461cc822d3733936d
+          test "$(git -C private-lab rev-parse HEAD)" = 3a62b015d190a983d6157491e7e10e9f423be957
           test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
           test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
@@ -134,7 +134,7 @@ jobs:
           test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE03_EFFECTIVE_RECEIPT_2026-12-07.json)" = 1b17170385bfad852bee07ef9f5380b65826b1cb
           test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE03_R0_FAILURE_RECEIPT_2026-12-08.json)" = 8470d98823a84d6aea8c4031111148bce520c021
           test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE02_EFFECTIVE_RECEIPT_2026-12-03.json)" = c1493eed0386b64762a3f2ed1008538b80ea6fb0
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_third_buy_overlay_lab.cjs)" = 7527ff8bb2bef6969fbf8bd9a6338304847efd93
+          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_third_buy_overlay_lab.cjs)" = 35eef79ba0eaabe65ce68b85d5e5c942df670ff8
           test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE04A_EFFECTIVE_RECEIPT_2026-12-09.json)" = 08327d9375426e5e021fd71e7c278450a883c701
           test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_CONSOLIDATION_EXTENSIONS_CE04A_2026-12-09.json)" = 2838e88efe871c344b521d56ad375f858f7bb121
           tmp=$(mktemp -d)
