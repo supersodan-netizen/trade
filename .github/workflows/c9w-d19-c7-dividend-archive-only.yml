@@ -1,5 +1,5 @@
-# Two independent source reconstructions; no candidate execution or deploy.
-name: TRADE D19 reproducible consolidation LAB R1
+# Rebuild pinned R1 identity once per isolated group; regression only.
+name: TRADE D19 consolidated LAB regression R1 groups A
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -10,7 +10,11 @@ jobs:
   verify:
     if: github.repository == 'supersodan-netizen/trade'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [continuity, legacy-extensions, legacy-op6, mutants]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -32,6 +36,16 @@ jobs:
           submodules: false
           lfs: false
           path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -159,10 +173,11 @@ jobs:
           }
           offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,11);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D19_MANIFEST_11_HASHES_OK")' "$audit"
           test "$(sha256sum "$src/candidate/Codigo.gs" | cut -d' ' -f1)" = b4415d13b6efcc0036a5220edb9a3f388170a41924031dbd5516b02278aac25b
-          # Extract the same pinned clean archive twice, before any overlay.
-          mkdir "$tmp/src-repeat" "$tmp/out-repeat"
-          git -C private-lab archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src-repeat"
-          test -z "$(find "$tmp/src-repeat" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+          test "$(git -C private-d18 rev-parse HEAD)" = 08496f786a2233c4633ed7224410d8165a906a0d
+          mkdir "$tmp/d18"
+          git -C private-d18 archive HEAD entregas/2026-11-27-D18 | tar -x -C "$tmp/d18"
+          d18="$tmp/d18/entregas/2026-11-27-D18"
+          offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,15);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D18_MANIFEST_15_HASHES_OK")' "$d18"
           reconstruct_candidate() {
             local src="$1" out="$2"
             cd "$src"
@@ -243,6 +258,88 @@ jobs:
             cat "$out/abort-build.stdout"
           }
           reconstruct_candidate "$tmp/src" "$tmp/out"
-          reconstruct_candidate "$tmp/src-repeat" "$tmp/out-repeat" >"$tmp/out-repeat/reconstruction.stdout"
-          offline -e 'try{require(process.argv[1]).run(...process.argv.slice(2));}catch(e){console.log(JSON.stringify({scope:"D19_CONSOLIDATION_REJECTED",code:String(e.message).match(/^D19CON_[A-Z_]+$/)?.[0]??e.name,physicalWrites:0,W:"HOLD_EXTERNAL_EVIDENCE"}));process.exitCode=1;}' "$tmp/src/lab/trade-integrated-baseline/verify_d19_consolidation_lab.cjs" "$tmp/src" "$tmp/out" "$tmp/src-repeat" "$tmp/out-repeat" "$tmp" 7e61293d521a82365f884022bd9dd7ea84d8f3d9
-          echo D19_CONSOLIDATION_TWO_RECONSTRUCTIONS_NO_W_NO_GAS_NO_DEPLOY
+          lab="$src/lab/trade-integrated-baseline"
+          check_tree() {
+            offline -e 'const fs=require("node:fs"),p=require("node:path"),c=require("node:crypto"),a=require("node:assert/strict"),root=process.argv[1],sha=b=>c.createHash("sha256").update(b).digest("hex"),sort=(x,y)=>x<y?-1:x>y?1:0,entries=[];function walk(d){for(const name of fs.readdirSync(d).sort(sort)){const f=p.join(d,name),st=fs.lstatSync(f);a.ok(!st.isSymbolicLink());if(st.isDirectory())walk(f);else{a.ok(st.isFile());entries.push({path:p.relative(root,f).split(p.sep).join("/"),mode:st.mode&511,bytes:st.size,sha256:sha(fs.readFileSync(f))});}}}walk(root);entries.sort((x,y)=>sort(x.path,y.path));a.equal(entries.length,1002);a.equal(sha(JSON.stringify(entries)),"57fc919587509e10a2b72561a89e8cf589a7a4b2c2ac3c4f2f42f5f82fc2086e");console.log("D19_REGRESSION_TREE_EXACT_1002")' "$src" 2>/dev/null || { echo D19_REGRESSION_TREE_MISMATCH; exit 1; }
+          }
+          check_tree
+          offline -e 'const fs=require("node:fs"),p=require("node:path"),c=require("node:crypto"),a=require("node:assert/strict"),out=process.argv[1],read=n=>JSON.parse(fs.readFileSync(p.join(out,n),"utf8")),names="overlay c4b c5 joint projection seal prebuy buy successor stop close-proj archive consume stage second second-close second-close-proj postclose-credit postclose-proj recurring-credit patrimonial-bridge c7 active-dividend dividend-stop dividend-archive dividend-next ce-acceptance ce01 ce02-witness ce02 cm cs csp ce03 ce04a".split(" "),m=names.map(n=>read(n+".json"));m.push({...read("ce04b-plan.json"),testSha256:read("ce04b-build.stdout").testSha256},read("abort-manifest.json"));a.equal(m.length,37);a.equal(c.createHash("sha256").update(JSON.stringify(m)).digest("hex"),"f1d9e20ed083cfe9ba1db6d9a9655f4e1e16d4e20328e1d8595e90223316a8fb");console.log("D19_REGRESSION_MANIFEST_CHAIN_EXACT_37")' "$out" 2>/dev/null || { echo D19_REGRESSION_MANIFEST_MISMATCH; exit 1; }
+          failed=0
+          run_case() {
+            local name="$1" expected="$2"; shift 2
+            local rc=0 gate=0
+            offline "$@" >"$out/$name.stdout" 2>"$out/$name.stderr" || rc=$?
+            local result="$out/$name.json"
+            if ! test -s "$result"; then result="$out/$name.stdout"; fi
+            offline -e 'const fs=require("node:fs"),a=require("node:assert/strict");const [file,name,count,rc]=process.argv.slice(1);let r;try{const s=fs.readFileSync(file,"utf8").trim();try{r=JSON.parse(s);}catch{r=JSON.parse(s.split("\n").at(-1));}}catch{console.log(JSON.stringify({name,rc:Number(rc),status:"NO_RECEIPT"}));process.exit(1);}const rows=Array.isArray(r.rows)?r.rows:[],safe=x=>String(x??"UNKNOWN").match(/[A-Z][A-Z0-9_]{3,}/)?.[0]??"UNCLASSIFIED";console.log(JSON.stringify({name,scope:r.scope,total:r.total,pass:r.pass,rc:Number(rc),failed:rows.filter(x=>!x.pass).map(x=>({id:x.id,code:safe(x.error??x.errorCode),frames:Array.isArray(x.frames)?x.frames.filter(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isSafeInteger)).slice(0,4):[]})),physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0,W:r.W}));a.equal(r.total,Number(count));a.equal(r.pass,r.total);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");if(rows.length){a.equal(rows.length,r.total);a.ok(rows.every(x=>x.pass));if(rows.every(x=>typeof x.id==="string"))a.equal(new Set(rows.map(x=>x.id)).size,rows.length);}if(r.physicalWrites!==undefined)a.equal(r.physicalWrites,0);if(r.certifiesP0!==undefined)a.equal(r.certifiesP0,0);if(name==="ce04b"){const measured=rows.filter(x=>["C4B_V1_NATIVE_THIRD_BUY_PROJECT_REPLAY","C4B_V2_NATIVE_THIRD_BUY_PROJECT_REPLAY","C4B_NATIVE_ROLLBACK_AT_MARKER"].includes(x.id));a.equal(measured.length,3);a.ok(measured.every(x=>Number.isSafeInteger(x.leaseUsedMs)&&x.leaseUsedMs>=0&&x.leaseUsedMs<=30000));console.log(JSON.stringify({name,leaseUsedMs:measured.map(x=>({id:x.id,ms:x.leaseUsedMs}))}));}if(["ce04b","abort-functional","ce04a-functional"].includes(name)){a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);}a.equal(Number(rc),0);' "$result" "$name" "$expected" "$rc" 2>/dev/null || gate=$?
+            if test "$gate" != 0; then
+              echo "D19_REGRESSION_CASE_FAILED $name"
+              grep -Eo 'ERR_ASSERTION|D19[A-Z0-9_]+|G4B[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError|MODULE_NOT_FOUND' "$out/$name.stderr" | head -10 || true
+              failed=$((failed+1))
+            fi
+            check_tree
+          }
+          run_mutants() {
+            local name="$1" expected="$2"; shift 2
+            local rc=0 gate=0
+            offline "$@" >"$out/$name.stdout" 2>"$out/$name.stderr" || rc=$?
+            local result="$out/$name.json"
+            if ! test -s "$result"; then result="$out/$name.stdout"; fi
+            offline -e 'const fs=require("node:fs"),a=require("node:assert/strict");const [f,name,n,rc]=process.argv.slice(1);let r;try{const s=fs.readFileSync(f,"utf8").trim();try{r=JSON.parse(s);}catch{r=JSON.parse(s.split("\n").at(-1));}}catch{console.log(JSON.stringify({name,status:"NO_RECEIPT",rc:Number(rc)}));process.exit(1);}console.log(JSON.stringify({name,scope:r.scope,total:r.total,detected:r.detected,invalid:r.invalid,survived:r.survived,originalsUntouched:r.originalsUntouched,rc:Number(rc),rows:(r.rows??[]).map(x=>({id:x.id,detected:x.detected,valid:x.valid,state:x.state})),W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.total,Number(n));a.equal(r.detected,r.total);a.equal(r.invalid,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);if(r.originalsUntouched!==undefined)a.equal(r.originalsUntouched,true);a.equal(Number(rc),0);' "$result" "$name" "$expected" "$rc" 2>/dev/null || gate=$?
+            if test "$gate" != 0; then echo "D19_REGRESSION_MUTANT_FAILED $name"; failed=$((failed+1)); fi
+            check_tree
+          }
+          group="${{ matrix.group }}"
+          case "$group" in
+            continuity)
+              run_case ce04a-functional 38 "$lab/test_d19_second_close_consumption_generated_lab.cjs" "$src" "$out/ce04a-functional.json"
+              run_case ce04b 7 "$lab/test_d19_third_buy_generated_lab.cjs" "$src" "$out/ce04b.json"
+              run_case abort-functional 4 "$lab/test_d19_native_abort_generated_lab.cjs" "$src" "$out/abort-functional.json"
+              ;;
+            legacy-extensions)
+              run_case g4bef 15 "$lab/test_g4b3_native_second_close_projection_lab.cjs" "$src" "$out/g4bef.json"
+              run_case g4bee 8 "$lab/test_g4b3_native_second_close_lab.cjs" "$src" "$out/g4bee.json"
+              run_case g4bed 12 "$lab/test_g4b3_native_second_projection_lab.cjs" "$src" "$out/g4bed.json"
+              run_case g4bec 10 "$lab/test_g4b3_native_second_buy_lab.cjs" "$src" "$out/g4bec.json"
+              run_case g4bep 8 "$lab/test_g4b3_next_cycle_prefix_lab.cjs" "$src" "$out/g4bep.json"
+              run_case g4ben 12 "$lab/test_g4b3_next_cycle_stage_lab.cjs" "$src" "$out/g4ben.json"
+              run_case native 12 "$lab/test_pa1_integrated_lab.cjs" "$out/native.json"
+              run_case g4cn 12 "$lab/test_g4b3_consumption_lab.cjs" "$src" "$out/g4cn.json"
+              run_case g4bdn 10 "$lab/test_g4b3_current_snapshot_lab.cjs" "$src" "$out/g4bdn.json"
+              run_case g4bh 11 "$lab/test_g4b3_historical_archive_lab.cjs" "$src" "$out/g4bh.json"
+              run_case g4bd 8 "$lab/test_g4b3_durable_disposition_lab.cjs" "$src" "$out/g4bd.json"
+              run_case g4bs 10 "$lab/test_g4b3_stop_scope_lab.cjs" "$src" "$out/g4bs.json"
+              run_case g4bt 14 "$lab/test_g4b_tr_close_projection_lab.cjs" "$src" "$out/g4bt.json"
+              run_case g4bc 14 "$lab/test_g4b_bot_close_projection_lab.cjs" "$src" "$out/g4bc.json"
+              run_case g4bp 8 "$lab/test_g4b_economic_prefix_lab.cjs" "$src" "$out/g4bp.json"
+              run_case g4an 12 "$lab/test_g4a_stop_close_native_lab.cjs" "$src" "$out/g4an.json"
+              run_case g4af 12 "$lab/test_g4a_stop_close_fold_lab.cjs" "$src" "$out/g4af.json"
+              run_case g3a 24 "$lab/test_g3a_stop_sale_origin_lab.cjs" "$src" "$out/g3a.json"
+              run_case g3b 15 "$lab/test_g3b_stop_close_plan_lab.cjs" "$src" "$out/g3b.json"
+              run_case r1 28 "$lab/test_d18_resident_r1.cjs" "$src" "$d18" "$lab/d18_stop_residente_lab.cjs" "$out/r1.json"
+              ;;
+            legacy-op6)
+              run_case op6a1 20 "$lab/test_op6a1_rc_profile_lab.cjs" "$src" "$out/op6a1.json"
+              run_case op6a2 12 "$lab/test_op6a2_strict_successor_lab.cjs" "$src" "$out/op6a2.json"
+              run_case op6b 19 "$lab/test_op6b_writer_admission_lab.cjs" "$src" "$out/op6b.json"
+              run_case r206a 44 "$lab/test_r206a_manual_preflight_lab.cjs" "$src" "$out/r206a.json"
+              run_case r206b1 28 "$lab/test_r206b1_manual_journal_lab.cjs" "$out/r206b1.json"
+              run_case r206b2 18 "$lab/test_r206b2_manual_recovery_lab.cjs" "$out/r206b2.json"
+              run_case r206c1 26 "$lab/test_r206c1_manual_projection_lab.cjs" "$out/r206c1.json"
+              ;;
+            mutants)
+              run_mutants rs2c3 10 "$lab/test_rs2c3_mutants.cjs"
+              run_mutants pa1 15 "$lab/test_pa1_mutants_lab.cjs" "$src" "$d18" "$out/pa1.json"
+              run_mutants g4mut 4 "$lab/test_g4b3_second_close_mutants_lab.cjs" "$src" "$out/g4mut.json"
+              # Actual code mutant of the protected branch, disposable source only.
+              offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict"),vm=require("node:vm");const [src,out]=process.argv.slice(1),f=p.join(src,"lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs"),s=fs.readFileSync(f,"utf8"),anchor="  if(protectedAbort){\n   const ab=";a.equal(s.split(anchor).length,2);const m=s.replace(anchor,"  if(false&&protectedAbort){\n   const ab=");new vm.Script(m);fs.writeFileSync(p.join(out,"abort-authority-original.cjs"),s,{flag:"wx"});fs.writeFileSync(f,m);' "$src" "$out" >"$out/abort-mutant-build.stdout" 2>"$out/abort-mutant-build.stderr" || exit 1
+              rc=0
+              offline "$src/lab/trade-integrated-baseline/test_d19_native_abort_generated_lab.cjs" "$src" "$out/abort-mutant.json" >"$out/abort-mutant.stdout" 2>"$out/abort-mutant.stderr" || rc=$?
+              offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict"),c=require("node:crypto");const [src,out,rc]=process.argv.slice(1),f=p.join(src,"lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs"),s=fs.readFileSync(p.join(out,"abort-authority-original.cjs"),"utf8"),manifest=JSON.parse(fs.readFileSync(p.join(out,"abort-manifest.json"),"utf8"));fs.writeFileSync(f,s);a.equal(c.createHash("sha256").update(fs.readFileSync(f)).digest("hex"),manifest.changes[0].candidateSha256);const r=JSON.parse(fs.readFileSync(p.join(out,"abort-mutant.json"),"utf8")),failed=r.rows.filter(x=>!x.pass).map(x=>({id:x.id,code:x.error,frames:x.frames??[]}));const killed=Number(rc)===1&&r.total===4&&r.pass===2&&failed.length===2&&failed.every(x=>["AB01_NATIVE_EXPIRED_CLAIM_HOLD_FENCING","AB02_GRANT_SEPARATION_AND_ROLLBACK"].includes(x.id)&&x.code==="ERR_ASSERTION");console.log(JSON.stringify({scope:"D19_NATIVE_ABORT_RELEASE_MUTANT_LAB",killed,failed,restored:true,W:"HOLD_EXTERNAL_EVIDENCE",physicalWrites:0,certifiesP0:0}));if(!killed)process.exitCode=1;' "$src" "$out" "$rc" || failed=$((failed+1))
+              check_tree
+              ;;
+            *) exit 1 ;;
+          esac
+          echo "D19_REGRESSION_GROUP $group failed=$failed"
+          test "$failed" = 0
+          echo D19_CONSOLIDATED_REGRESSION_GROUP_LAB_NO_W_NO_GAS_NO_DEPLOY
