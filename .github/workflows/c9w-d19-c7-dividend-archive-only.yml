@@ -1,5 +1,4 @@
-# Rebuild pinned R1 identity once per isolated group; regression only.
-name: TRADE D19 consolidated LAB regression R1 groups A
+name: TRADE D19 consolidated LAB regression R1b
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -7,14 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  continuity:
     if: github.repository == 'supersodan-netizen/trade'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [continuity, legacy-extensions, legacy-op6, mutants]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -46,300 +41,204 @@ jobs:
           submodules: false
           lfs: false
           path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: d4db7d58ecc07df5c308496558ca8389d7427048
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Verify pinned delivery and candidate offline
+      - name: Pinned private offline LAB regression
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-audit rev-parse HEAD)" = c04be0a34073bf98a3a108a79607c821473db33f
-          test "$(git -C private-audit rev-parse HEAD:entregas/2026-11-28-D19/MANIFIESTO.json)" = 1217fc8c7c0c852581ae4e8fe3d808462ecdece4
-          test "$(git -C private-lab rev-parse HEAD)" = 7e61293d521a82365f884022bd9dd7ea84d8f3d9
-          test "$(git -C private-lab rev-parse HEAD:candidate/Codigo.gs)" = c7c9d96dec84a605ff0b7ed330b3330db67c5aee
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_risk_source_lab.cjs)" = d78d7c329d18f4e0c3f0ebaf12828ade9248af34
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_risk_source_lab.cjs)" = a11ee348b605b5e1cb2a3a98163fd626687e7be6
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_investment_view_lab.cjs)" = 2fe7d426972206f65ec44624dc014c7e1b1bf066
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_investment_view_lab.cjs)" = 230b16b6f9f3ba46a13816aa5cf25fd0892d87d3
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_bot_history_lab.cjs)" = b754250899e6c4ec6dc28bb35b2d53cc26ed0942
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_bot_history_lab.cjs)" = 7ee013262c53b706e76b112e5d51e8522f6edc49
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_cash_ownership_lab.cjs)" = 14358b94ce47ccabfd4c2fdc997b34be590fbc94
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_cash_ownership_lab.cjs)" = 72e7061b212986530fb21951dc92dd073010d76a
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs)" = e7495e058a9500c289ea0ee3e6aa6de992549d60
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_manual_preflight_lab.cjs)" = 229bbdbbbe19f5846be8087f3ad369a63fc448f0
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_manual_projection_lab.cjs)" = fb58849769d6d707aaf079b2456394ab168069c3
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_stop_close_execute_lab.cjs)" = 68e804d44d7ea6a00f34f3425ac7b09afe0a4e0f
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c1b_authority_overlay_lab.cjs)" = f39fcd3e0d1cfe353605683db08feb8c6293d22c
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c1b_cases_lab.inc)" = 599c9ee4459c864ece3f6a748972aa2ee5f94f1e
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_rc_profile_lab.cjs)" = 0083110e464ccccb03175364275b96a8e9d3b7f9
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_manual_journal_lab.cjs)" = 5b13759e120ad631ae1dedcacfc7419447204878
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_r206b1_manual_journal_lab.cjs)" = 682c9c38018fe311986e7d09eb2f38c497561ea0
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_identity_prefix_lab.cjs)" = 48d3aae4241f6fa1c569a5bc8c9e4455f73c0227
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c4b_identity_overlay_lab.cjs)" = 8466339d302a4c0c9c8f52ce44db460197f50a03
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c4b_manual_cases_lab.inc)" = ef5258ca34c4a21c5d263818d6c1812cc5c73227
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c4b_bot_cases_lab.inc)" = c579e74326bdb464e914c973f15da61d4c4476f2
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_global_identity_lab.cjs)" = 8e2093e7ce758bf233a0a89d1ae8153a5ac0f2f5
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_operational_settlement_input_lab.cjs)" = a69322b6aed14db68f79be94100d970b84ac925e
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_op6a1_rc_profile_lab.cjs)" = 6d7c773d7f65afd2f2ad686de51856684343d24b
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_net_dividend_lab.cjs)" = adb7ef0731bc93f01b808418a560d964c0a0d8d0
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c5_net_dividend_overlay_lab.cjs)" = 7a7e34ed19f7a7ffbc07d88aa6624bbc959cb104
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_c5_net_dividend_cases_lab.inc)" = 9b9fbd7de9ac457d56b3c91bd41761aaa746f52c
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_common_credit_lab.cjs)" = 407c707566e6593719844bde69d6a3b8598ba1f1
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_joint_credit_overlay_lab.cjs)" = 1d4a8567b4e29381f08d7b98a83e26eda4bfd5c8
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_joint_credit_cases_lab.inc)" = 30f9637754b710db5a8be8a0fe26262829b268b9
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_ledger_lab.cjs)" = 8b4a8ecb7252575983c9256b1d7c8ebfdfd62b4c
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_settlement_projection_lab.cjs)" = f5b92620a41797bd13ac5b8e30cebd3d27d75148
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/tx2b_projection_lab.cjs)" = c24fbcab305b21b24545db36fd2075c42e16f76e
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_credit_projection_grant_lab.cjs)" = 7afea87f60e667da1c19cf02f39567d910323407
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_tr_credit_projection_lab.inc)" = c92ff3d4b518da08bd89113e2d8446bdf5ba51d2
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_bot_credit_projection_lab.inc)" = 80d475b451c79c32d7d2c238aa7bf8af52c8f721
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_credit_projection_overlay_lab.cjs)" = 4793ed897cdfd57a27232dcbd3d3d5f9bfa6574f
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_credit_projection_cases_lab.inc)" = 292cd451040fd6f038a5737ffa200a2126458b1f
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_credit_joint_seal_lab.cjs)" = 37fb8ff21f9ab5c56d4b662bde8de8260bdbef8c
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_credit_joint_seal_overlay_lab.cjs)" = d1b4f37db83a7bf6f8fbfcf6fbf48fde6d0116c2
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_credit_joint_seal_cases_lab.inc)" = 1a576d257d5fba0ee255d7a64c6aa5bfaee4321b
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_prebuy_credit_projection_lab.inc)" = 1bd0778da5c73f83d4cd9aeec2de95c75a67d483
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_prebuy_credit_overlay_lab.cjs)" = 72e7f4f8019d73befcc807f9fc847b6e594a7f6d
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_prebuy_credit_cases_lab.inc)" = 89b58d4de6b4f886728778a076469f8fbed9213e
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_credit_peak_plan_lab.cjs)" = 8f289e29057727722ac91b6c1b2ca4734d2ec127
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_d19_bot_history_lab.cjs)" = b754250899e6c4ec6dc28bb35b2d53cc26ed0942
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_prebuy_native_buy_lab.inc)" = a71ceb047e4e2772841013d59f7712bf3beda637
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_prebuy_native_buy_overlay_lab.cjs)" = 5c91a5827453a13d7cb56a0b02d3704777f15ffd
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_prebuy_native_buy_cases_lab.inc)" = 40e0c148aa52bb24150c521db3bf24e6a3690a42
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_tr_prebuy_historical_witness_lab.inc)" = f8da46ca82a280d78dd2313834f072753a3ce325
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_native_buy_successor_lab.inc)" = e8e003906029548307e9b2f7b58b321d15bf3d3b
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_native_buy_successor_overlay_lab.cjs)" = cbd1a9060ff887991d98672efa9d9e19b96a0981
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_native_buy_successor_cases_lab.inc)" = 7ffdc9a4580339a9eafee6a3e15b2007767e0598
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_stop_credit_scope_lab.inc)" = bbca5bd4808fc3dc9caed53c512cbf5eb3e7c83a
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/d19_stop_projection_proof_lab.inc)" = 0d824c87c12bed6c37858b31641c6b776a2c8644
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_stop_close_overlay_lab.cjs)" = 93cb2b09313a0b3bc64ad35fe92d17947d47285c
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_stop_close_cases_lab.inc)" = dc0ee8e568567de1aedc6a16510b11a131a8e17d
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_g3b_stop_close_plan_lab.cjs)" = 6652e71220f273482bf6890da6561fcbdaa276a5
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_stop_projection_overlay_lab.cjs)" = b04f0e24b0c15a25198719ea10aee24c0b9982cd
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/test_d19_stop_projection_cases_lab.inc)" = a9382fa0d86aaa46e4fb93f29559c98ef1b7417f
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_close_archive_overlay_lab.cjs)" = e6664bfa3b099dd4de622c09a927a3c514a27013
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/operational_close_archive_lab.cjs)" = 9f42037c7e9ed1911b48a531dada358ea91c686a
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_close_consumption_overlay_lab.cjs)" = a3daa22d39395682fbe31e85c4ebe65f9fcc7fda
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_next_stage_overlay_lab.cjs)" = 3c78b4ac6959e33a9a594792cdfec4998987abe5
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_overlay_lab.cjs)" = ffd3ba64c3ab68e1ef440d248d5eda5ac1b9bdb7
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_close_overlay_lab.cjs)" = 7152316562ef1f88cc5ab5a338b2dcaa51fef3aa
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_close_projection_overlay_lab.cjs)" = 919f7d7a06c70a4d2955092d24c6fa4cf3e21810
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_postclose_credit_overlay_lab.cjs)" = de901ac8a4b85549fd808e1a5392bcf579bb41f4
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_postclose_projection_overlay_lab.cjs)" = 917de75ed06c110047b9e935775d51b719d4b210
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_recurring_credit_overlay_lab.cjs)" = 4be2c1d6220bbbade7b23f0bdbb2ffb1203ce642
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_patrimonial_bridge_lab.cjs)" = 4f403ac50afb9706bb42b9808842e42e8d590a6f
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_c7_recovery_overlay_lab.cjs)" = ce52a1aad4016db53d33aa95e8eef56b7ca01f90
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_active_dividend_overlay_lab.cjs)" = b32bb41fd13f6979c8c882415fbb418b2ea20753
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_stop_overlay_lab.cjs)" = ecb407b5d328e940da384b72756a1128d54a1fa9
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_close_archive_overlay_lab.cjs)" = 409481054883758aa949d5ddfb4ff9fd20dadf8b
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_dividend_next_cycle_overlay_lab.cjs)" = 09bd9a2158b1a92a2d1730c612e3f4691a641e22
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_essential_continuity_acceptance_lab.cjs)" = 8152fb27893bf5d5a223ed4823a9b68f5340a97d
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_active_contribution_overlay_lab.cjs)" = 90579d08be7e84e4a5acd021995bdbdce1878211
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_credit_witness_lab.cjs)" = 6fbe808f0940a9be2cda56cb62ccda2e28e4244f
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_buy_credit_overlay_lab.cjs)" = b5bdf303c6cb1fab6fda79f0c64713c28c43fc16
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_mixed_first_close_acceptance_lab.cjs)" = 7458e03f613fa33ab507ca868639752bc39aac03
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_mixed_stop_ledger_overlay_lab.cjs)" = 6541bcbe84fbe04a263523d2e21fc90fd9b5a89b
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_mixed_close_projection_overlay_lab.cjs)" = ecf8b9a59ca2ba1b9da6324aba0f193c3a96fafa
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CSP_R0_FAILURE_RECEIPT_2026-12-07.json)" = a6c25abcd3237da45ef911453b6e751e45e27c17
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CS_EFFECTIVE_RECEIPT_2026-12-07.json)" = 4d2b2210bc717fcbf28678b82f3a33ae6ba01003
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_late_dividend_overlay_lab.cjs)" = 574bf0ef7f8762e1e2acfa8b93b81bdd37783925
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CSP_EFFECTIVE_RECEIPT_2026-12-07.json)" = 72e5874423868b9e56ff2ba34ac5c218b2429fb4
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_second_close_consumption_overlay_lab.cjs)" = 01708b151dd1b4c29e657001d0b56079d3d6bf2a
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE03_EFFECTIVE_RECEIPT_2026-12-07.json)" = 1b17170385bfad852bee07ef9f5380b65826b1cb
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE03_R0_FAILURE_RECEIPT_2026-12-08.json)" = 8470d98823a84d6aea8c4031111148bce520c021
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE02_EFFECTIVE_RECEIPT_2026-12-03.json)" = c1493eed0386b64762a3f2ed1008538b80ea6fb0
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_third_buy_overlay_lab.cjs)" = 88424b74a9d634dfd413251e694012a8d41bf37e
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/build_d19_native_abort_overlay_lab.cjs)" = 348525c2d9f5e6b6f031d486fb8a95355571477c
-          test "$(git -C private-lab rev-parse HEAD:lab/trade-integrated-baseline/verify_d19_consolidation_lab.cjs)" = 7766a0e732d77d144d30a2c4dad7c4206939f0ff
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_CONSOLIDATION_INVENTORY_CS_2026-12-07.json)" = 15fcd8c4050fa637c9c209002f2bc8d59ac7da91
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_CONSOLIDATION_EXTENSIONS_ABORT_2026-12-10.json)" = cf7eecef502ee11f1459062d0c99bd15e65e8241
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_NATIVE_ABORT_EFFECTIVE_RECEIPT_2026-12-10.json)" = ec382403b19ba039516948fabad1870002b2e24c
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE04B_FUNCTIONAL_R7_EFFECTIVE_RECEIPT_2026-12-10.json)" = ba4abd55cc8016e82f4f5fce93f4f3e991d2e0dd
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_CONSOLIDATION_EXTENSIONS_CE04B_2026-12-10.json)" = 2a491c8b3c41ae16d1376a3d6169ab37db640adc
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_C7_CE04A_EFFECTIVE_RECEIPT_2026-12-09.json)" = 08327d9375426e5e021fd71e7c278450a883c701
-          test "$(git -C private-lab rev-parse HEAD:docs/evidence/73X39J_D19_CONSOLIDATION_EXTENSIONS_CE04A_2026-12-09.json)" = 2838e88efe871c344b521d56ad375f858f7bb121
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          mkdir "$tmp/src" "$tmp/audit" "$tmp/out" "$tmp/home"
-          git -C private-lab archive HEAD candidate scripts docs tests lab | tar -x -C "$tmp/src"
-          git -C private-audit archive HEAD entregas/2026-11-28-D19 | tar -x -C "$tmp/audit"
-          test -z "$(find "$tmp/src" "$tmp/audit" -type f \( -name '.clasp*' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
-          src="$tmp/src"
-          audit="$tmp/audit/entregas/2026-11-28-D19"
-          out="$tmp/out"
-          nodebin=$(command -v node)
-          offline() {
-            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env -i PATH="$(dirname "$nodebin"):/usr/bin:/bin" HOME="$tmp/home" NODE_NO_WARNINGS=1 "$nodebin" "$@"
-          }
-          offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,11);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D19_MANIFEST_11_HASHES_OK")' "$audit"
-          test "$(sha256sum "$src/candidate/Codigo.gs" | cut -d' ' -f1)" = b4415d13b6efcc0036a5220edb9a3f388170a41924031dbd5516b02278aac25b
-          test "$(git -C private-d18 rev-parse HEAD)" = 08496f786a2233c4633ed7224410d8165a906a0d
-          mkdir "$tmp/d18"
-          git -C private-d18 archive HEAD entregas/2026-11-27-D18 | tar -x -C "$tmp/d18"
-          d18="$tmp/d18/entregas/2026-11-27-D18"
-          offline -e 'const fs=require("node:fs"),p=require("node:path"),h=require("node:crypto"),a=require("node:assert/strict");const d=process.argv[1],m=JSON.parse(fs.readFileSync(p.join(d,"MANIFIESTO.json")));a.equal(m.archivos.length,15);for(const x of m.archivos){const b=fs.readFileSync(p.join(d,x.ruta));a.equal(b.length,x.bytes);a.equal(h.createHash("sha256").update(b).digest("hex"),x.sha256)};console.log("D18_MANIFEST_15_HASHES_OK")' "$d18"
-          reconstruct_candidate() {
-            local src="$1" out="$2"
-            cd "$src"
-            offline -e 'process.env.D19_C1B_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c1b_authority_overlay_lab.cjs" "$src" "$out/overlay.json" >"$out/build.stdout" 2>"$out/build.stderr" || { grep -Eo 'C1B_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/build.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/overlay.json"
-            offline -e 'process.env.D19_C4B_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c4b_identity_overlay_lab.cjs" "$src" "$out/c4b.json" >"$out/c4b.stdout" 2>"$out/c4b.stderr" || { grep -Eo 'C4B_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/c4b.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/c4b.json"
-            offline -e 'process.env.D19_C5_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c5_net_dividend_overlay_lab.cjs" "$src" "$out/c5.json" >"$out/c5.stdout" 2>"$out/c5.stderr" || { grep -Eo 'C5_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/c5.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/c5.json"
-            offline -e 'process.env.D19_JOINT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_joint_credit_overlay_lab.cjs" "$src" "$out/joint.json" >"$out/joint.stdout" 2>"$out/joint.stderr" || { grep -Eo 'D19J_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/joint.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/joint.json"
-            offline -e 'process.env.D19_PROJECTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_credit_projection_overlay_lab.cjs" "$src" "$out/projection.json" >"$out/projection.stdout" 2>"$out/projection.stderr" || { grep -Eo 'D19JP_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/projection.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/projection.json"
-            offline -e 'process.env.D19_SEAL_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_credit_joint_seal_overlay_lab.cjs" "$src" "$out/seal.json" >"$out/seal.stdout" 2>"$out/seal.stderr" || { grep -Eo 'D19JS_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/seal.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/seal.json"
-            offline -e 'process.env.D19_PREBUY_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_prebuy_credit_overlay_lab.cjs" "$src" "$out/prebuy.json" >"$out/prebuy.stdout" 2>"$out/prebuy.stderr" || { grep -Eo 'D19PB_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/prebuy.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/prebuy.json"
-            offline -e 'process.env.D19_NATIVE_BUY_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_prebuy_native_buy_overlay_lab.cjs" "$src" "$out/buy.json" >"$out/buy.stdout" 2>"$out/buy.stderr" || { grep -Eo 'D19NB_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/buy.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/buy.json"
-            offline -e 'process.env.D19_SUCCESSOR_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_native_buy_successor_overlay_lab.cjs" "$src" "$out/successor.json" >"$out/successor.stdout" 2>"$out/successor.stderr" || { grep -Eo 'D19NS_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/successor.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/successor.json"
-            offline -e 'process.env.D19_STOP_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_stop_close_overlay_lab.cjs" "$src" "$out/stop.json" >"$out/stop.stdout" 2>"$out/stop.stderr" || { grep -Eo 'D19SC_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/stop.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/stop.json"
-            offline -e 'process.env.D19_STOP_PROJECTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_stop_projection_overlay_lab.cjs" "$src" "$out/close-proj.json" >"$out/close-proj.stdout" 2>"$out/close-proj.stderr" || { grep -Eo 'D19CP_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/close-proj.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/close-proj.json"
-            offline -e 'process.env.D19_ARCHIVE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_close_archive_overlay_lab.cjs" "$src" "$out/archive.json" >"$out/archive.stdout" 2>"$out/archive.stderr" || { grep -Eo 'D19CA_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/archive.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/archive.json"
-            offline -e 'process.env.D19_CONSUME_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_close_consumption_overlay_lab.cjs" "$src" "$out/consume.json" >"$out/consume.stdout" 2>"$out/consume.stderr" || { grep -Eo 'D19CC_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/consume.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/consume.json"
-            offline -e 'process.env.D19_NEXT_STAGE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_next_stage_overlay_lab.cjs" "$src" "$out/stage.json" >"$out/stage.stdout" 2>"$out/stage.stderr" || { grep -Eo 'D19NC_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/stage.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/stage.json"
-            offline -e 'process.env.D19_SECOND_BUY_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_buy_overlay_lab.cjs" "$src" "$out/second.json" >"$out/second.stdout" 2>"$out/second.stderr" || { grep -Eo 'D19SB_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/second.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/second.json"
-            offline -e 'process.env.D19_SECOND_CLOSE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_close_overlay_lab.cjs" "$src" "$out/second-close.json" >"$out/second-close.stdout" 2>"$out/second-close.stderr" || { grep -Eo 'D19SCL_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/second-close.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/second-close.json"
-            offline -e 'process.env.D19_SECOND_CLOSE_PROJECTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_close_projection_overlay_lab.cjs" "$src" "$out/second-close-proj.json" >"$out/second-close-proj.stdout" 2>"$out/second-close-proj.stderr" || { grep -Eo 'D19SCP_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/second-close-proj.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/second-close-proj.json"
-            offline -e 'process.env.D19_POSTCLOSE_CREDIT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_postclose_credit_overlay_lab.cjs" "$src" "$out/postclose-credit.json" >"$out/postclose-credit.stdout" 2>"$out/postclose-credit.stderr" || { grep -Eo 'D19PC_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/postclose-credit.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/postclose-credit.json"
-            offline -e 'process.env.D19_POSTCLOSE_PROJECTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_postclose_projection_overlay_lab.cjs" "$src" "$out/postclose-proj.json" >"$out/postclose-proj.stdout" 2>"$out/postclose-proj.stderr" || { grep -Eo 'D19PP_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/postclose-proj.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/postclose-proj.json"
-            offline -e 'process.env.D19_RECURRING_CREDIT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_recurring_credit_overlay_lab.cjs" "$src" "$out/recurring-credit.json" >"$out/recurring-credit.stdout" 2>"$out/recurring-credit.stderr" || { grep -Eo 'D19RR_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/recurring-credit.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/recurring-credit.json"
-            offline -e 'process.env.D19_PATRIMONIAL_BRIDGE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_patrimonial_bridge_lab.cjs" "$src" "$out/patrimonial-bridge.json" >"$out/patrimonial-bridge.stdout" 2>"$out/patrimonial-bridge.stderr" || { grep -Eo 'D19PBH_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/patrimonial-bridge.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/patrimonial-bridge.json"
-            offline -e 'process.env.D19_C7_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_c7_recovery_overlay_lab.cjs" "$src" "$out/c7.json" >"$out/c7.stdout" 2>"$out/c7.stderr" || { grep -Eo 'D19C7_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/c7.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/c7.json"
-            offline -e 'process.env.D19_ACTIVE_DIVIDEND_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_active_dividend_overlay_lab.cjs" "$src" "$out/active-dividend.json" >"$out/active-dividend.stdout" 2>"$out/active-dividend.stderr" || { grep -Eo 'D19DV_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/active-dividend.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/active-dividend.json"
-            offline -e 'process.env.D19_DIVIDEND_STOP_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_dividend_stop_overlay_lab.cjs" "$src" "$out/dividend-stop.json" >"$out/dividend-stop.stdout" 2>"$out/dividend-stop.stderr" || { grep -Eo 'D19DS_(ANCHOR|ROLLBACK|PARENT)_[a-z0-9_]+\.cjs(:[^[:cntrl:]]{0,95})?|D19DS_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/dividend-stop.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/dividend-stop.json"
-            offline -e 'process.env.D19_DIVIDEND_ARCHIVE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_dividend_close_archive_overlay_lab.cjs" "$src" "$out/dividend-archive.json" >"$out/dividend-archive.stdout" 2>"$out/dividend-archive.stderr" || { grep -Eo 'D19DA_(BOT_ANCHOR|ANCHOR|ROLLBACK|PARENT)_[a-z0-9_]+\.cjs(:[^[:cntrl:]]{0,95})?|D19DA_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/dividend-archive.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/dividend-archive.json"
-            offline -e 'process.env.D19_DIVIDEND_NEXT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_dividend_next_cycle_overlay_lab.cjs" "$src" "$out/dividend-next.json" "$out/dividend-archive.json" >"$out/dividend-next.stdout" 2>"$out/dividend-next.stderr" || { grep -Eo 'D19DN_(BLOCK|ANCHOR|PARENT)_[a-z0-9_]+\.cjs|D19DN_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/dividend-next.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/dividend-next.json"
-            offline -e 'process.env.D19_ESSENTIAL_CONTINUITY_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_essential_continuity_acceptance_lab.cjs" "$src" "$out/ce-acceptance.json" >"$out/ce-acceptance.stdout" 2>"$out/ce-acceptance.stderr" || { grep -Eo 'D19CE_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce-acceptance.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce-acceptance.json"
-            offline -e 'process.env.D19_ACTIVE_CONTRIBUTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_active_contribution_overlay_lab.cjs" "$src" "$out/ce01.json" "$out/ce-acceptance.json" >"$out/ce01.stdout" 2>"$out/ce01.stderr" || { grep -Eo 'D19CE01_(PARENT|ANCHOR|ROLLBACK)_[a-z0-9_]+\.cjs|D19CE01_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce01.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce01.json"
-            offline -e 'process.env.D19_SECOND_BUY_CREDIT_WITNESS_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_buy_credit_witness_lab.cjs" "$src" "$out/ce02-witness.json" >"$out/ce02-witness.stdout" 2>"$out/ce02-witness.stderr" || { grep -Eo 'D19CE02_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce02-witness.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce02-witness.json"
-            offline -e 'process.env.D19_SECOND_BUY_CREDIT_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_buy_credit_overlay_lab.cjs" "$src" "$out/ce02.json" "$out/ce02-witness.json" >"$out/ce02.stdout" 2>"$out/ce02.stderr" || { grep -Eo 'D19CE02_(PARENT|ANCHOR|ROLLBACK)_[a-z0-9_]+\.cjs|D19CE02_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce02.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce02.json"
-            offline -e 'process.env.D19_MIXED_FIRST_CLOSE_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4],process.argv[5]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_mixed_first_close_acceptance_lab.cjs" "$src" "$out/cm.json" "$out/ce02.json" "$src/docs/evidence/73X39J_D19_C7_CE02_EFFECTIVE_RECEIPT_2026-12-03.json" >"$out/cm.stdout" 2>"$out/cm.stderr" || { grep -Eo 'D19CM_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/cm.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/cm.json"
-            offline -e 'process.env.D19_SECOND_MIXED_STOP_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_mixed_stop_ledger_overlay_lab.cjs" "$src" "$out/cs.json" "$out/cm.json" >"$out/cs.stdout" 2>"$out/cs.stderr" || { grep -Eo 'D19CS_(PARENT|ANCHOR|ROLLBACK)_[a-z0-9_]+\.cjs(:[^[:cntrl:]]{0,95})?|D19CS_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/cs.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/cs.json"
-            offline -e 'process.env.D19_SECOND_MIXED_CLOSE_PROJECTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4],process.argv[5]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_mixed_close_projection_overlay_lab.cjs" "$src" "$out/csp.json" "$out/cs.json" "$src/docs/evidence/73X39J_D19_C7_CS_EFFECTIVE_RECEIPT_2026-12-07.json" >"$out/csp.stdout" 2>"$out/csp.stderr" || { grep -Eo 'D19CSP_(PARENT|ANCHOR|ROLLBACK|BLOCK)_[a-z0-9_]+\.cjs(:[^[:cntrl:]]{0,95})?|D19CSP_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/csp.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/csp.json"
-            offline -e 'process.env.D19_LATE_DIVIDEND_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4],process.argv[5]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_late_dividend_overlay_lab.cjs" "$src" "$out/ce03.json" "$out/csp.json" "$src/docs/evidence/73X39J_D19_C7_CSP_EFFECTIVE_RECEIPT_2026-12-07.json" >"$out/ce03.stdout" 2>"$out/ce03.stderr" || { grep -Eo 'D19CE03_(PARENT|ANCHOR|ROLLBACK|POST)_[a-z0-9_]+\.cjs|D19CE03_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce03.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce03.json"
-            offline -e 'process.env.D19_SECOND_CLOSE_CONSUMPTION_EPHEMERAL="YES";process.argv=[process.argv[0],process.argv[1],process.argv[2],process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7]];require(process.argv[1])' "$src/lab/trade-integrated-baseline/build_d19_second_close_consumption_overlay_lab.cjs" "$src" "$out/ce04a.json" "$out/ce03.json" "$src/docs/evidence/73X39J_D19_C7_CE03_EFFECTIVE_RECEIPT_2026-12-07.json" "$out/csp.json" "$src/docs/evidence/73X39J_D19_C7_CSP_EFFECTIVE_RECEIPT_2026-12-07.json" >"$out/ce04a.stdout" 2>"$out/ce04a.stderr" || { grep -Eo 'D19C4_(PIN|PARENT|ANCHOR|ROLLBACK)_[a-z0-9_]+\.cjs|D19C4_[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce04a.stderr" | head -10; exit 1; }
-            offline -e 'console.log(JSON.stringify(require(process.argv[1])))' "$out/ce04a.json"
-            offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict");const [src,out]=process.argv.slice(1),dir=p.join(src,"lab/trade-integrated-baseline"),read=n=>fs.readFileSync(p.join(dir,n),"utf8"),doc=n=>fs.readFileSync(p.join(src,"docs/evidence",n),"utf8");try{const ext=doc("73X39J_D19_CONSOLIDATION_EXTENSIONS_CE04A_2026-12-09.json"),e=JSON.parse(ext);for(const [i,n] of ["csp","ce03","ce04a"].entries())a.deepEqual(JSON.parse(fs.readFileSync(p.join(out,n+".json"),"utf8")),e.receipts[i].manifest);const b=require(p.join(dir,"build_d19_third_buy_overlay_lab.cjs")),sources=Object.fromEntries(Object.keys(b.PINS).map(n=>[n,read(n)])),fragments=Object.fromEntries(Object.keys(b.FRAGMENTS).map(n=>[n,read(n)]));const r=b.prepareSourcePlan(sources,fragments,doc("73X39J_D19_C7_CE04A_EFFECTIVE_RECEIPT_2026-12-09.json"),ext);a.equal(r.accepted,false);a.equal(r.deployable,false);a.equal(r.physicalWrites,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");a.equal(r.scope,"D19_CE04B_INCOMPLETE_SOURCE_PLAN");a.equal(r.changes.length,7);a.ok(r.changes.every(x=>x.rollbackByteExact));const manifest={scope:r.scope,parents:Object.keys(b.PINS).length,changes:r.changes,accepted:false,deployable:false,physicalWrites:0,W:r.W};fs.writeFileSync(p.join(out,"ce04b-plan.json"),JSON.stringify(manifest));console.log(JSON.stringify(manifest));}catch(e){const code=String(e.message).match(/D19C4B_[A-Z_]+(?:[a-z0-9_]+[.]cjs)?/);console.log(JSON.stringify({scope:"D19_CE04B_STATIC_REJECTED",code:code?.[0]??e.name,accepted:false,physicalWrites:0,W:"HOLD_EXTERNAL_EVIDENCE"}));process.exitCode=1;}' "$src" "$out"
-            offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict");const [src,out,tmp]=process.argv.slice(1),dir=p.join(src,"lab/trade-integrated-baseline"),read=n=>fs.readFileSync(p.join(dir,n),"utf8"),doc=n=>fs.readFileSync(p.join(src,"docs/evidence",n),"utf8");a.ok(fs.realpathSync(src).startsWith(fs.realpathSync(tmp)+p.sep));const b=require(p.join(dir,"build_d19_third_buy_overlay_lab.cjs")),plan=b.prepareSourcePlan(Object.fromEntries(Object.keys(b.PINS).map(n=>[n,read(n)])),Object.fromEntries(Object.keys(b.FRAGMENTS).map(n=>[n,read(n)])),doc("73X39J_D19_C7_CE04A_EFFECTIVE_RECEIPT_2026-12-09.json"),doc("73X39J_D19_CONSOLIDATION_EXTENSIONS_CE04A_2026-12-09.json")),m=JSON.parse(fs.readFileSync(p.join(out,"ce04a.json"),"utf8")),t=b.prepareFunctionalTest(read("test_d19_second_close_consumption_generated_lab.cjs"),m);a.equal(plan.accepted,false);a.equal(plan.physicalWrites,0);a.equal(t.expected,7);for(const n of Object.keys(b.PINS)){a.equal(p.basename(n),n);fs.writeFileSync(p.join(dir,n),plan.sources[n]);}fs.writeFileSync(p.join(dir,"test_d19_third_buy_generated_lab.cjs"),t.source,{flag:"wx"});console.log(JSON.stringify({scope:"D19_CE04B_FUNCTIONAL_TEST_INPUT",testSha256:t.testSha256,expected:t.expected,caseStartLine:t.caseStartLine,physicalWrites:0,accepted:false}));' "$src" "$out" "$tmp" >"$out/ce04b-build.stdout" 2>"$out/ce04b-build.stderr" || { grep -Eo 'D19C4B_[A-Z_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/ce04b-build.stderr" | head -10; exit 1; }
-            cat "$out/ce04b-build.stdout"
-            offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict"),c=require("node:crypto");const [src,out,tmp]=process.argv.slice(1),dir=p.join(src,"lab/trade-integrated-baseline"),read=n=>fs.readFileSync(p.join(dir,n),"utf8"),doc=n=>fs.readFileSync(p.join(src,"docs/evidence",n),"utf8"),sha=s=>c.createHash("sha256").update(s).digest("hex");a.ok(fs.realpathSync(src).startsWith(fs.realpathSync(tmp)+p.sep));const receipt=doc("73X39J_D19_C7_CE04B_FUNCTIONAL_R7_EFFECTIVE_RECEIPT_2026-12-10.json"),q=JSON.parse(receipt),ext=JSON.parse(doc("73X39J_D19_CONSOLIDATION_EXTENSIONS_CE04B_2026-12-10.json"));a.equal(ext.acceptedManifestCount,36);a.deepEqual(ext.receipts.at(-1).receipt,q);a.equal(q.acceptedFocal,true);a.equal(q.result.pass,7);for(const x of q.plan.changes)a.equal(sha(read(x.name)),x.candidateSha256);const b=require(p.join(dir,"build_d19_native_abort_overlay_lab.cjs")),r=b.prepare(read("authority_c9w_tx1_d10.cjs"),read("test_d19_third_buy_generated_lab.cjs"),receipt);a.equal(r.manifest.expected,4);a.equal(r.manifest.physicalWrites,0);a.equal(r.manifest.deployable,false);fs.writeFileSync(p.join(dir,"authority_c9w_tx1_d10.cjs"),r.source);fs.writeFileSync(p.join(dir,"test_d19_native_abort_generated_lab.cjs"),r.test,{flag:"wx"});fs.writeFileSync(p.join(out,"abort-manifest.json"),JSON.stringify(r.manifest));console.log(JSON.stringify(r.manifest));' "$src" "$out" "$tmp" >"$out/abort-build.stdout" 2>"$out/abort-build.stderr" || { grep -Eo 'D19AB_[A-Z_]+|AssertionError|ReferenceError|SyntaxError|TypeError' "$out/abort-build.stderr" | head -10; exit 1; }
-            cat "$out/abort-build.stdout"
-          }
-          reconstruct_candidate "$tmp/src" "$tmp/out"
-          lab="$src/lab/trade-integrated-baseline"
-          check_tree() {
-            offline -e 'const fs=require("node:fs"),p=require("node:path"),c=require("node:crypto"),a=require("node:assert/strict"),root=process.argv[1],sha=b=>c.createHash("sha256").update(b).digest("hex"),sort=(x,y)=>x<y?-1:x>y?1:0,entries=[];function walk(d){for(const name of fs.readdirSync(d).sort(sort)){const f=p.join(d,name),st=fs.lstatSync(f);a.ok(!st.isSymbolicLink());if(st.isDirectory())walk(f);else{a.ok(st.isFile());entries.push({path:p.relative(root,f).split(p.sep).join("/"),mode:st.mode&511,bytes:st.size,sha256:sha(fs.readFileSync(f))});}}}walk(root);entries.sort((x,y)=>sort(x.path,y.path));a.equal(entries.length,1002);a.equal(sha(JSON.stringify(entries)),"57fc919587509e10a2b72561a89e8cf589a7a4b2c2ac3c4f2f42f5f82fc2086e");console.log("D19_REGRESSION_TREE_EXACT_1002")' "$src" 2>/dev/null || { echo D19_REGRESSION_TREE_MISMATCH; exit 1; }
-          }
-          check_tree
-          offline -e 'const fs=require("node:fs"),p=require("node:path"),c=require("node:crypto"),a=require("node:assert/strict"),out=process.argv[1],read=n=>JSON.parse(fs.readFileSync(p.join(out,n),"utf8")),names="overlay c4b c5 joint projection seal prebuy buy successor stop close-proj archive consume stage second second-close second-close-proj postclose-credit postclose-proj recurring-credit patrimonial-bridge c7 active-dividend dividend-stop dividend-archive dividend-next ce-acceptance ce01 ce02-witness ce02 cm cs csp ce03 ce04a".split(" "),m=names.map(n=>read(n+".json"));m.push({...read("ce04b-plan.json"),testSha256:read("ce04b-build.stdout").testSha256},read("abort-manifest.json"));a.equal(m.length,37);a.equal(c.createHash("sha256").update(JSON.stringify(m)).digest("hex"),"f1d9e20ed083cfe9ba1db6d9a9655f4e1e16d4e20328e1d8595e90223316a8fb");console.log("D19_REGRESSION_MANIFEST_CHAIN_EXACT_37")' "$out" 2>/dev/null || { echo D19_REGRESSION_MANIFEST_MISMATCH; exit 1; }
-          failed=0
-          run_case() {
-            local name="$1" expected="$2"; shift 2
-            local rc=0 gate=0
-            offline "$@" >"$out/$name.stdout" 2>"$out/$name.stderr" || rc=$?
-            local result="$out/$name.json"
-            if ! test -s "$result"; then result="$out/$name.stdout"; fi
-            offline -e 'const fs=require("node:fs"),a=require("node:assert/strict");const [file,name,count,rc]=process.argv.slice(1);let r;try{const s=fs.readFileSync(file,"utf8").trim();try{r=JSON.parse(s);}catch{r=JSON.parse(s.split("\n").at(-1));}}catch{console.log(JSON.stringify({name,rc:Number(rc),status:"NO_RECEIPT"}));process.exit(1);}const rows=Array.isArray(r.rows)?r.rows:[],safe=x=>String(x??"UNKNOWN").match(/[A-Z][A-Z0-9_]{3,}/)?.[0]??"UNCLASSIFIED";console.log(JSON.stringify({name,scope:r.scope,total:r.total,pass:r.pass,rc:Number(rc),failed:rows.filter(x=>!x.pass).map(x=>({id:x.id,code:safe(x.error??x.errorCode),frames:Array.isArray(x.frames)?x.frames.filter(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isSafeInteger)).slice(0,4):[]})),physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0,W:r.W}));a.equal(r.total,Number(count));a.equal(r.pass,r.total);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");if(rows.length){a.equal(rows.length,r.total);a.ok(rows.every(x=>x.pass));if(rows.every(x=>typeof x.id==="string"))a.equal(new Set(rows.map(x=>x.id)).size,rows.length);}if(r.physicalWrites!==undefined)a.equal(r.physicalWrites,0);if(r.certifiesP0!==undefined)a.equal(r.certifiesP0,0);if(name==="ce04b"){const measured=rows.filter(x=>["C4B_V1_NATIVE_THIRD_BUY_PROJECT_REPLAY","C4B_V2_NATIVE_THIRD_BUY_PROJECT_REPLAY","C4B_NATIVE_ROLLBACK_AT_MARKER"].includes(x.id));a.equal(measured.length,3);a.ok(measured.every(x=>Number.isSafeInteger(x.leaseUsedMs)&&x.leaseUsedMs>=0&&x.leaseUsedMs<=30000));console.log(JSON.stringify({name,leaseUsedMs:measured.map(x=>({id:x.id,ms:x.leaseUsedMs}))}));}if(["ce04b","abort-functional","ce04a-functional"].includes(name)){a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);}a.equal(Number(rc),0);' "$result" "$name" "$expected" "$rc" 2>/dev/null || gate=$?
-            if test "$gate" != 0; then
-              echo "D19_REGRESSION_CASE_FAILED $name"
-              grep -Eo 'ERR_ASSERTION|D19[A-Z0-9_]+|G4B[A-Z0-9_]+|AssertionError|ReferenceError|SyntaxError|TypeError|MODULE_NOT_FOUND' "$out/$name.stderr" | head -10 || true
-              failed=$((failed+1))
-            fi
-            check_tree
-          }
-          run_mutants() {
-            local name="$1" expected="$2"; shift 2
-            local rc=0 gate=0
-            offline "$@" >"$out/$name.stdout" 2>"$out/$name.stderr" || rc=$?
-            local result="$out/$name.json"
-            if ! test -s "$result"; then result="$out/$name.stdout"; fi
-            offline -e 'const fs=require("node:fs"),a=require("node:assert/strict");const [f,name,n,rc]=process.argv.slice(1);let r;try{const s=fs.readFileSync(f,"utf8").trim();try{r=JSON.parse(s);}catch{r=JSON.parse(s.split("\n").at(-1));}}catch{console.log(JSON.stringify({name,status:"NO_RECEIPT",rc:Number(rc)}));process.exit(1);}console.log(JSON.stringify({name,scope:r.scope,total:r.total,detected:r.detected,invalid:r.invalid,survived:r.survived,originalsUntouched:r.originalsUntouched,rc:Number(rc),rows:(r.rows??[]).map(x=>({id:x.id,detected:x.detected,valid:x.valid,state:x.state})),W:r.W,physicalWrites:r.physicalWrites,certifiesP0:r.certifiesP0}));a.equal(r.total,Number(n));a.equal(r.detected,r.total);a.equal(r.invalid,0);a.equal(r.W,"HOLD_EXTERNAL_EVIDENCE");a.equal(r.physicalWrites,0);a.equal(r.certifiesP0,0);if(r.originalsUntouched!==undefined)a.equal(r.originalsUntouched,true);a.equal(Number(rc),0);' "$result" "$name" "$expected" "$rc" 2>/dev/null || gate=$?
-            if test "$gate" != 0; then echo "D19_REGRESSION_MUTANT_FAILED $name"; failed=$((failed+1)); fi
-            check_tree
-          }
-          group="${{ matrix.group }}"
-          case "$group" in
-            continuity)
-              run_case ce04a-functional 38 "$lab/test_d19_second_close_consumption_generated_lab.cjs" "$src" "$out/ce04a-functional.json"
-              run_case ce04b 7 "$lab/test_d19_third_buy_generated_lab.cjs" "$src" "$out/ce04b.json"
-              run_case abort-functional 4 "$lab/test_d19_native_abort_generated_lab.cjs" "$src" "$out/abort-functional.json"
-              ;;
-            legacy-extensions)
-              run_case g4bef 15 "$lab/test_g4b3_native_second_close_projection_lab.cjs" "$src" "$out/g4bef.json"
-              run_case g4bee 8 "$lab/test_g4b3_native_second_close_lab.cjs" "$src" "$out/g4bee.json"
-              run_case g4bed 12 "$lab/test_g4b3_native_second_projection_lab.cjs" "$src" "$out/g4bed.json"
-              run_case g4bec 10 "$lab/test_g4b3_native_second_buy_lab.cjs" "$src" "$out/g4bec.json"
-              run_case g4bep 8 "$lab/test_g4b3_next_cycle_prefix_lab.cjs" "$src" "$out/g4bep.json"
-              run_case g4ben 12 "$lab/test_g4b3_next_cycle_stage_lab.cjs" "$src" "$out/g4ben.json"
-              run_case native 12 "$lab/test_pa1_integrated_lab.cjs" "$out/native.json"
-              run_case g4cn 12 "$lab/test_g4b3_consumption_lab.cjs" "$src" "$out/g4cn.json"
-              run_case g4bdn 10 "$lab/test_g4b3_current_snapshot_lab.cjs" "$src" "$out/g4bdn.json"
-              run_case g4bh 11 "$lab/test_g4b3_historical_archive_lab.cjs" "$src" "$out/g4bh.json"
-              run_case g4bd 8 "$lab/test_g4b3_durable_disposition_lab.cjs" "$src" "$out/g4bd.json"
-              run_case g4bs 10 "$lab/test_g4b3_stop_scope_lab.cjs" "$src" "$out/g4bs.json"
-              run_case g4bt 14 "$lab/test_g4b_tr_close_projection_lab.cjs" "$src" "$out/g4bt.json"
-              run_case g4bc 14 "$lab/test_g4b_bot_close_projection_lab.cjs" "$src" "$out/g4bc.json"
-              run_case g4bp 8 "$lab/test_g4b_economic_prefix_lab.cjs" "$src" "$out/g4bp.json"
-              run_case g4an 12 "$lab/test_g4a_stop_close_native_lab.cjs" "$src" "$out/g4an.json"
-              run_case g4af 12 "$lab/test_g4a_stop_close_fold_lab.cjs" "$src" "$out/g4af.json"
-              run_case g3a 24 "$lab/test_g3a_stop_sale_origin_lab.cjs" "$src" "$out/g3a.json"
-              run_case g3b 15 "$lab/test_g3b_stop_close_plan_lab.cjs" "$src" "$out/g3b.json"
-              run_case r1 28 "$lab/test_d18_resident_r1.cjs" "$src" "$d18" "$lab/d18_stop_residente_lab.cjs" "$out/r1.json"
-              ;;
-            legacy-op6)
-              run_case op6a1 20 "$lab/test_op6a1_rc_profile_lab.cjs" "$src" "$out/op6a1.json"
-              run_case op6a2 12 "$lab/test_op6a2_strict_successor_lab.cjs" "$src" "$out/op6a2.json"
-              run_case op6b 19 "$lab/test_op6b_writer_admission_lab.cjs" "$src" "$out/op6b.json"
-              run_case r206a 44 "$lab/test_r206a_manual_preflight_lab.cjs" "$src" "$out/r206a.json"
-              run_case r206b1 28 "$lab/test_r206b1_manual_journal_lab.cjs" "$out/r206b1.json"
-              run_case r206b2 18 "$lab/test_r206b2_manual_recovery_lab.cjs" "$out/r206b2.json"
-              run_case r206c1 26 "$lab/test_r206c1_manual_projection_lab.cjs" "$out/r206c1.json"
-              ;;
-            mutants)
-              run_mutants rs2c3 10 "$lab/test_rs2c3_mutants.cjs"
-              run_mutants pa1 15 "$lab/test_pa1_mutants_lab.cjs" "$src" "$d18" "$out/pa1.json"
-              run_mutants g4mut 4 "$lab/test_g4b3_second_close_mutants_lab.cjs" "$src" "$out/g4mut.json"
-              # Actual code mutant of the protected branch, disposable source only.
-              offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict"),vm=require("node:vm");const [src,out]=process.argv.slice(1),f=p.join(src,"lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs"),s=fs.readFileSync(f,"utf8"),anchor="  if(protectedAbort){\n   const ab=";a.equal(s.split(anchor).length,2);const m=s.replace(anchor,"  if(false&&protectedAbort){\n   const ab=");new vm.Script(m);fs.writeFileSync(p.join(out,"abort-authority-original.cjs"),s,{flag:"wx"});fs.writeFileSync(f,m);' "$src" "$out" >"$out/abort-mutant-build.stdout" 2>"$out/abort-mutant-build.stderr" || exit 1
-              rc=0
-              offline "$src/lab/trade-integrated-baseline/test_d19_native_abort_generated_lab.cjs" "$src" "$out/abort-mutant.json" >"$out/abort-mutant.stdout" 2>"$out/abort-mutant.stderr" || rc=$?
-              offline -e 'const fs=require("node:fs"),p=require("node:path"),a=require("node:assert/strict"),c=require("node:crypto");const [src,out,rc]=process.argv.slice(1),f=p.join(src,"lab/trade-integrated-baseline/authority_c9w_tx1_d10.cjs"),s=fs.readFileSync(p.join(out,"abort-authority-original.cjs"),"utf8"),manifest=JSON.parse(fs.readFileSync(p.join(out,"abort-manifest.json"),"utf8"));fs.writeFileSync(f,s);a.equal(c.createHash("sha256").update(fs.readFileSync(f)).digest("hex"),manifest.changes[0].candidateSha256);const r=JSON.parse(fs.readFileSync(p.join(out,"abort-mutant.json"),"utf8")),failed=r.rows.filter(x=>!x.pass).map(x=>({id:x.id,code:x.error,frames:x.frames??[]}));const killed=Number(rc)===1&&r.total===4&&r.pass===2&&failed.length===2&&failed.every(x=>["AB01_NATIVE_EXPIRED_CLAIM_HOLD_FENCING","AB02_GRANT_SEPARATION_AND_ROLLBACK"].includes(x.id)&&x.code==="ERR_ASSERTION");console.log(JSON.stringify({scope:"D19_NATIVE_ABORT_RELEASE_MUTANT_LAB",killed,failed,restored:true,W:"HOLD_EXTERNAL_EVIDENCE",physicalWrites:0,certifiesP0:0}));if(!killed)process.exitCode=1;' "$src" "$out" "$rc" || failed=$((failed+1))
-              check_tree
-              ;;
-            *) exit 1 ;;
-          esac
-          echo "D19_REGRESSION_GROUP $group failed=$failed"
-          test "$failed" = 0
-          echo D19_CONSOLIDATED_REGRESSION_GROUP_LAB_NO_W_NO_GAS_NO_DEPLOY
+          test "$(git -C private-ci rev-parse HEAD)" = d4db7d58ecc07df5c308496558ca8389d7427048
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh)" = b79df0c560c4193092aac2318f16ddeaac85e893
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver" continuity
+  legacy_extensions:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: d4db7d58ecc07df5c308496558ca8389d7427048
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private offline LAB regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = d4db7d58ecc07df5c308496558ca8389d7427048
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh)" = b79df0c560c4193092aac2318f16ddeaac85e893
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver" legacy-extensions
+  legacy_op6:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: d4db7d58ecc07df5c308496558ca8389d7427048
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private offline LAB regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = d4db7d58ecc07df5c308496558ca8389d7427048
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh)" = b79df0c560c4193092aac2318f16ddeaac85e893
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver" legacy-op6
+  mutants:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: d4db7d58ecc07df5c308496558ca8389d7427048
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private offline LAB regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = d4db7d58ecc07df5c308496558ca8389d7427048
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh)" = b79df0c560c4193092aac2318f16ddeaac85e893
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_consolidated_regression_r1_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver" mutants
