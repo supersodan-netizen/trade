@@ -1,0 +1,67 @@
+name: TRADE D19 successor R1f active credit LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-successor-r1f-active.yml']
+permissions:
+  contents: read
+jobs:
+  focal:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 2e85b37b2f550e1c86df0f4362b01471318c15be
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private offline third-cycle active credit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = 2e85b37b2f550e1c86df0f4362b01471318c15be
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_successor_r1f_active_lab.sh)" = d3d0a5cc448ed4f81023417af27bebd562686bfd
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_successor_r1f_active_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver"
