@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 9803d563fcdfb05945ad7dabf3fd8de8ccce077f
+          ref: 71561172d52c5f511cfbba95ce1bd884a5a7b527
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -54,14 +54,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Pinned private offline third-cycle active credit
+      - name: Pinned private offline batch scope and native active credit
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 9803d563fcdfb05945ad7dabf3fd8de8ccce077f
-          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_successor_r1f_active_lab.sh)" = f8b1c4edc7bed9cc1645cbeec64aaf021b8318e2
+          test "$(git -C private-ci rev-parse HEAD)" = 71561172d52c5f511cfbba95ce1bd884a5a7b527
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_successor_r1f2_batch_scope_lab.sh)" = beaf3688f4459e5dc05b4f9b1bd995e6e1341f03
           driver=$(mktemp)
           trap 'rm -f "$driver"' EXIT
-          git -C private-ci show HEAD:lab/ci/run_d19_successor_r1f_active_lab.sh >"$driver"
+          git -C private-ci show HEAD:lab/ci/run_d19_successor_r1f2_batch_scope_lab.sh >"$driver"
           bash -n "$driver"
           bash "$driver"
