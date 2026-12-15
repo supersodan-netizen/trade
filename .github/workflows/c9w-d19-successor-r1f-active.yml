@@ -1,4 +1,4 @@
-name: TRADE D19 successor R1f3 cumulative assembly LAB
+name: TRADE D19 successor R1f3 native multicycle LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 8278602619ef06305361fdf9462ab9ff9e476233
+          ref: 6d9969841a5e57b4bc7b1fd98e047a2bc36edf1f
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -54,14 +54,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Pinned private offline R1f3 cumulative assembly only
+      - name: Pinned private offline R1f3 native multicycle LAB
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 8278602619ef06305361fdf9462ab9ff9e476233
-          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_successor_r1f3_cumulative_lab.sh)" = 708348c2c8b59d7fcba10ff5b1252090e191629b
+          test "$(git -C private-ci rev-parse HEAD)" = 6d9969841a5e57b4bc7b1fd98e047a2bc36edf1f
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_successor_r1f3_native_lab.sh)" = 445baf016798d38dafb2008adad85e385cccc732
           driver=$(mktemp)
           trap 'rm -f "$driver"' EXIT
-          git -C private-ci show HEAD:lab/ci/run_d19_successor_r1f3_cumulative_lab.sh >"$driver"
+          git -C private-ci show HEAD:lab/ci/run_d19_successor_r1f3_native_lab.sh >"$driver"
           bash -n "$driver"
           bash "$driver"
