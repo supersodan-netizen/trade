@@ -1,0 +1,40 @@
+name: TRADE D19 successor L2 L4 isolated LAB contracts
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-successor-l2l4-gates.yml']
+permissions:
+  contents: read
+jobs:
+  focal:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: eef3fb6b80c3f61ef339eee60694dafbf47c9329
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned L2 L4 contracts LAB no external effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = eef3fb6b80c3f61ef339eee60694dafbf47c9329
+          base=lab/trade-integrated-baseline/successor/l2l4-gates
+          test "$(git -C private-ci rev-parse HEAD:$base/external_anchor_mock_lab.cjs)" = f06da893148714fe02b1d2d105e522d401c0fa6f
+          test "$(git -C private-ci rev-parse HEAD:$base/valuation_mark_contract_lab.cjs)" = e4048ced29c81c87bf1d58da0b4a5105760b9690
+          test "$(git -C private-ci rev-parse HEAD:$base/test_l2l4_contracts_lab.cjs)" = bc5f9b65ca35c9699a2c39162ed7410b79142af8
+          node --check "private-ci/$base/external_anchor_mock_lab.cjs"
+          node --check "private-ci/$base/valuation_mark_contract_lab.cjs"
+          node --check "private-ci/$base/test_l2l4_contracts_lab.cjs"
+          node "private-ci/$base/test_l2l4_contracts_lab.cjs" > l2l4-result.json
+          node -e 'const a=require("node:assert/strict");const q=require("./l2l4-result.json");a.equal(q.schema,"D19_L2L4_FOCAL_LAB_V1");a.equal(q.scope,"ISOLATED_NO_W");a.equal(q.total,32);a.equal(q.pass,32);a.equal(q.failures.length,0);a.equal(q.physicalWrites,0);a.equal(q.certifiesP0,0);a.equal(q.deployable,false);a.equal(q.accepted,false);a.equal(q.W,"HOLD_EXTERNAL_EVIDENCE");console.log(JSON.stringify({scope:q.schema,pass:q.pass,total:q.total,l2:q.cases.filter(x=>x.id.startsWith("L2_")).length,l4:q.cases.filter(x=>x.id.startsWith("L4_")).length,physicalWrites:q.physicalWrites,accepted:false}));'
