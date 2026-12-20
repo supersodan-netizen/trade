@@ -1,4 +1,4 @@
-name: TRADE D19 F2C M1 fold state codec and R7 source inventory LAB
+name: TRADE D19 F2C M1 fold state codec and R7 source inventory R2 LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 1f9dc5d87f998c8b9ff7c4cd66dee0a1e459c928
+          ref: e3b12d6cf191878b4b4c77ef7ad6e9703715f125
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -58,8 +58,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 1f9dc5d87f998c8b9ff7c4cd66dee0a1e459c928
-          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_f2c_m1_fold_codec_r7_inventory_lab.sh)" = 54af8b05b3982ebb84c43dd3793f5f59df407daa
+          test "$(git -C private-ci rev-parse HEAD)" = e3b12d6cf191878b4b4c77ef7ad6e9703715f125
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_f2c_m1_fold_codec_r7_inventory_lab.sh)" = 98816fdf5da2b9a1f610b5374b37a1f1e7083ae2
           driver=$(mktemp)
           trap 'rm -f "$driver"' EXIT
           git -C private-ci show HEAD:lab/ci/run_d19_f2c_m1_fold_codec_r7_inventory_lab.sh >"$driver"
