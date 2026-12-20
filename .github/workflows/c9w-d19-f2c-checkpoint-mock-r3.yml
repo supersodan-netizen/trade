@@ -1,0 +1,51 @@
+name: TRADE D19 F2C checkpoint witness contract MOCK R3 corrected case
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-f2c-checkpoint-mock-r3.yml']
+permissions:
+  contents: read
+jobs:
+  focal:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 0c689f54540a7c310ba2a22ffdac88774082662d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned F2C MOCK-only witness contract 33 negative cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = 74f0e1bd6446b0ca25804b9f2c6983c90702b721
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/f2c-checkpoint/checkpoint_witness_mock_lab.cjs)" = fc37ee133b07bf00550b12b174c7bdf1b1cfefb6
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/f2c-checkpoint/test_checkpoint_witness_mock_lab.cjs)" = ae3b9d69f6041108b51e53e440d1fb3f31a200aa
+          node --check private-ci/lab/trade-integrated-baseline/successor/f2c-checkpoint/checkpoint_witness_mock_lab.cjs
+          node --check private-ci/lab/trade-integrated-baseline/successor/f2c-checkpoint/test_checkpoint_witness_mock_lab.cjs
+          out=$(mktemp)
+          trap 'rm -f "$out"' EXIT
+          if ! node private-ci/lab/trade-integrated-baseline/successor/f2c-checkpoint/test_checkpoint_witness_mock_lab.cjs >"$out"; then
+            node - "$out" <<'NODE'
+          const fs=require('node:fs');
+          const q=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          console.error(JSON.stringify({scope:'D19_F2C_MOCK_R1_FAILURE_DETAILS',total:q.total,pass:q.pass,failures:q.failures.map(x=>({id:x.id,error:x.error}))}));
+          NODE
+            exit 1
+          fi
+          node - "$out" <<'NODE'
+          const fs=require('node:fs');
+          const a=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          if(a.schema!=='D19_F2C_CHECKPOINT_WITNESS_MOCK_TEST_V1'||a.total!==33||a.pass!==33||a.tests.length!==33||a.failures.length!==0||a.accepted!==false||a.deployable!==false||a.physicalWrites!==0||a.certifiesP0!==0||a.durable!==false||a.physicalAuthority!==false||a.checkpointRuntimeIntegrated!==false||a.W!=='HOLD_EXTERNAL_EVIDENCE')throw Error('F2C_MOCK_GATE');
+          console.log(JSON.stringify({scope:a.schema,pass:a.pass,total:a.total,kind:a.scope,physicalWrites:a.physicalWrites,certifiesP0:a.certifiesP0,accepted:a.accepted,deployable:a.deployable,W:a.W}));
+          NODE
