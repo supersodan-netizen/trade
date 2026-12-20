@@ -1,0 +1,67 @@
+name: TRADE D19 F2C M1 fold state codec and R7 source inventory LAB
+on:
+  push:
+    branches: ['audit/c9w-full-source-gate-only']
+    paths: ['.github/workflows/c9w-d19-f2c-m1-fold-codec-r7-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  focal:
+    if: github.repository == 'supersodan-netizen/trade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: c04be0a34073bf98a3a108a79607c821473db33f
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-audit
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 7e61293d521a82365f884022bd9dd7ea84d8f3d9
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 08496f786a2233c4633ed7224410d8165a906a0d
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-d18
+      - uses: actions/checkout@v5
+        with:
+          repository: supersodan-netizen/trade-staging
+          ref: 1f9dc5d87f998c8b9ff7c4cd66dee0a1e459c928
+          ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+          path: private-ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Pinned private F2C M1 synthetic 40 tests and R7 static inventory, no economic test
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-ci rev-parse HEAD)" = 1f9dc5d87f998c8b9ff7c4cd66dee0a1e459c928
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_f2c_m1_fold_codec_r7_inventory_lab.sh)" = 54af8b05b3982ebb84c43dd3793f5f59df407daa
+          driver=$(mktemp)
+          trap 'rm -f "$driver"' EXIT
+          git -C private-ci show HEAD:lab/ci/run_d19_f2c_m1_fold_codec_r7_inventory_lab.sh >"$driver"
+          bash -n "$driver"
+          bash "$driver"
