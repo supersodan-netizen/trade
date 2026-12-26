@@ -1,4 +1,4 @@
-name: TRADE D19 H2 native BUY6 BUY8 LAB
+name: TRADE D19 H2 R2 native BUY6 BUY8 LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 4fba08bdf90ba6bd0bf7163b82b000c59992eb5b
+          ref: e9ff4f107511d56d2301d2f9dac07c6fd062fcb5
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 4fba08bdf90ba6bd0bf7163b82b000c59992eb5b
+          test "$(git -C private-ci rev-parse HEAD)" = e9ff4f107511d56d2301d2f9dac07c6fd062fcb5
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_h2_lab.sh)" = 8af981c81865da95fc10016f3a1ed0c0373acc53
           driver=$(mktemp)
           trap 'rm -f "$driver"' EXIT
