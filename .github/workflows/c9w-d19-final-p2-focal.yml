@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 6574c38231f04c4ff14218beb6e223ea0f4da2dd
+          ref: acff1ce61a450cdaa9222fd74d35a1dc598a53fc
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 6574c38231f04c4ff14218beb6e223ea0f4da2dd
+          test "$(git -C private-ci rev-parse HEAD)" = acff1ce61a450cdaa9222fd74d35a1dc598a53fc
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_final_lab.sh)" = 2119d59219863a40a342e09f4234a92b71c4f0a9
           driver=$(mktemp)
           trap 'rm -f "$driver"' EXIT
