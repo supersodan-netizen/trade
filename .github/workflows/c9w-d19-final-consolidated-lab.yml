@@ -1,4 +1,4 @@
-name: TRADE D19 E6 release1 economic continuation R2 LAB
+name: TRADE D19 E6 release1 economic continuation R3 LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 02083e797858ae836eb018676cc5a8bd29727e6c
+          ref: b285be34abb3d0c4da2cc59dfa969c9861dfa0fb
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 02083e797858ae836eb018676cc5a8bd29727e6c
+          test "$(git -C private-ci rev-parse HEAD)" = b285be34abb3d0c4da2cc59dfa969c9861dfa0fb
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/build_source_writer_overlay_lab.cjs)" = 9f9b81e8861ae51d54a6b9950d46a990e2ca9183
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_writer_supervisor_lab.cjs)" = bb603de29791b436a3f394141ce9d1d83cab2746
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_active_coordinator_lab.cjs)" = 290f8b15d711aa43ded151ad21e8b80998481aa4
@@ -70,7 +70,7 @@ jobs:
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_boot_lab.cjs)" = e4ed0e0739d7707adf3417726674fb5fb37c9c57
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_custody_mock_lab.cjs)" = 95de0fec281217642d5efec992700107dc9e452c
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_frontier_lab.cjs)" = 53f3f7ff94902db32281b86b1c66b01d2b6610ce
-          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/prepare_source_continuation_native_lab.cjs)" = 1689495908c5499f861301e2745e82b6e42ed7dd
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/prepare_source_continuation_native_lab.cjs)" = de762a3c79285ee0da3960cc0e4e9fe054698244
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_continuation_helper_tail.inc)" = ba0e255e36db813316a1eb328bf53dee0ceb6399
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_e6_continuation_focal_lab.sh)" = 27f2c69b4037885d10ff4c340b5a66211fe23127
           bash private-ci/lab/ci/run_d19_e6_continuation_focal_lab.sh
