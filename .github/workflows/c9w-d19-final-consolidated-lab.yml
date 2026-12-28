@@ -1,4 +1,4 @@
-name: TRADE D19 final R4 COR4 P1-P8 LAB
+name: TRADE D19 final R4A COR4 P1-P8 LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 0dc102c8c2fe569a9fafa882c7826c211e7ecd43
+          ref: 851dc8e429a12ac3b997bb38c6a7d2ee8fbbf5a4
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -54,14 +54,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Pinned final R4 COR4 P1-P8 offline LAB only
+      - name: Pinned final R4A COR4 P1-P8 offline LAB only
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 0dc102c8c2fe569a9fafa882c7826c211e7ecd43
+          test "$(git -C private-ci rev-parse HEAD)" = 851dc8e429a12ac3b997bb38c6a7d2ee8fbbf5a4
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_final_lab.sh)" = 5a133052200a5a9ff2a42c6cd65ba10dcce3eb8d
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_final_inner_lab.sh)" = 862ac85426cbf140a407582b00d149c254619c92
-          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/final-lab/cor4_lab.py)" = dba552df5eb65632542412eded0ea220b662190c
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/final-lab/cor4_lab.py)" = 60ea632b89c5dce0a5f100e3a0f8fc957d003981
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/final-lab/verify_final_aggregate_lab.cjs)" = e4f525889e51116d119caca41dfd7296998ef944
           driver=$(mktemp)
           trap 'rm -f "$driver"' EXIT
