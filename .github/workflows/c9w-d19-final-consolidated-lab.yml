@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 7f51f26575ae9682c6b0458624cf9b183b98cb0d
+          ref: 88a6443f18f951364fc532c87c3ea292a1083ca7
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -58,10 +58,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 7f51f26575ae9682c6b0458624cf9b183b98cb0d
+          test "$(git -C private-ci rev-parse HEAD)" = 88a6443f18f951364fc532c87c3ea292a1083ca7
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_frontier_lab.cjs)" = 53f3f7ff94902db32281b86b1c66b01d2b6610ce
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/test_source_frontier_locks_lab.cjs)" = 3dc97c44241ac42143c60a69b1011a93c51f5a0c
-          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_frontier_native_case.inc)" = a057ab29f92c03eefc11493f7fbd234c68c4726a
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_frontier_native_case.inc)" = 173bf3b826de6d031924451d2346bf15be995e77
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/prepare_source_frontier_native_lab.cjs)" = 049e72ab123c5603c67a29699c887c669d09fea7
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_e6_frontier_focal_lab.sh)" = faf3b2df7434fbd1eab548ae537cd6361d2e8a9e
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_contract_lab.cjs)" = 24496c082632e5fc42a9ec3f53331f69d032c0d5
