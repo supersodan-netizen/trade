@@ -1,4 +1,4 @@
-name: TRADE D19 E6 release1 economic continuation R4 LAB
+name: TRADE D19 HM07 successor E6 timing LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 288d1269ec605e7f93347ca0fcc6f7e9acc2e94c
+          ref: a667aa40ac12a60110a8233224c547b4681074c2
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -54,11 +54,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Pinned R4A reconstruction and E6 release1 economic continuation LAB
+      - name: Pinned R4A and E6 R4 reconstruction, HM07 timing BUY5-8 LAB
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 288d1269ec605e7f93347ca0fcc6f7e9acc2e94c
+          test "$(git -C private-ci rev-parse HEAD)" = a667aa40ac12a60110a8233224c547b4681074c2
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/build_source_writer_overlay_lab.cjs)" = 9f9b81e8861ae51d54a6b9950d46a990e2ca9183
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_writer_supervisor_lab.cjs)" = bb603de29791b436a3f394141ce9d1d83cab2746
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_active_coordinator_lab.cjs)" = 290f8b15d711aa43ded151ad21e8b80998481aa4
@@ -73,4 +73,9 @@ jobs:
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/prepare_source_continuation_native_lab.cjs)" = 61f905ac8fc53aa21116b71ac62410ae4280d42b
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_continuation_helper_tail.inc)" = 4837b625f00f79a5ef1d24834d9afa9fa3e54cfe
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_e6_continuation_focal_lab.sh)" = 023eaa5718e17c688ea9cb0e1c194b25b27bed07
-          bash private-ci/lab/ci/run_d19_e6_continuation_focal_lab.sh
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm07/HM07_TIMING_PLAN.md)" = cbfb5172907f006ba31433c28514cc8c0a0b1cbf
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm07/hm07_probe_lab.cjs)" = b749b46f4384f3fd30aad3c8f47ff65b275f6b3c
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm07/hm07_cycle_tail.inc)" = 526ce68fa7bea9dfb4b413a5d490936f3c8de696
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm07/prepare_hm07_native_lab.cjs)" = f6022b00fbebd48ff5ff7926875dea4b3d775985
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_hm07_focal_lab.sh)" = 9acb4a2ebe68e4b3d6fb28230b9b3192c8156aab
+          bash private-ci/lab/ci/run_d19_hm07_focal_lab.sh
