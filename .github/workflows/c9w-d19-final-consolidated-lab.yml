@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 512e8bda61cbdf35fe32a864dca1945a46611b92
+          ref: 7275dcf001f94bb55a295987536fdb2a923d4e00
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -58,12 +58,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 512e8bda61cbdf35fe32a864dca1945a46611b92
+          test "$(git -C private-ci rev-parse HEAD)" = 7275dcf001f94bb55a295987536fdb2a923d4e00
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/build_source_boundary_overlay_lab.cjs)" = 6a32e616a51eecb574784b42fed7f62eddaf6363
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_process_lab.cjs)" = 6effd29756d49d0e0b30d23b4b94326451d350ca
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_custody_mock_lab.cjs)" = 95de0fec281217642d5efec992700107dc9e452c
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/test_source_boundary_overlay_lab.cjs)" = 3421c3d452aec922c2a93a496b95c6c7f688f388
-          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_e6_p8_focal_lab.sh)" = 78b101aa6c0810622bcfcd9f962d11d82184d842
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_e6_p8_focal_lab.sh)" = cc4eb1d758c12321d8231145cb9cb1f398bab874
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_boot_lab.cjs)" = e4ed0e0739d7707adf3417726674fb5fb37c9c57
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_update_contract_lab.cjs)" = 24496c082632e5fc42a9ec3f53331f69d032c0d5
           bash private-ci/lab/ci/run_d19_e6_p8_focal_lab.sh
