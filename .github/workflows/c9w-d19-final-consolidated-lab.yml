@@ -1,4 +1,4 @@
-name: TRADE D19 HM08 A1 A2 signed contributions LAB
+name: TRADE D19 HM08 A3 signed IUSQ continuation LAB
 on:
   push:
     branches: ['audit/c9w-full-source-gate-only']
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: supersodan-netizen/trade-staging
-          ref: 63961015ed6bddc9f31ad90c933031f83b256bcd
+          ref: 9e1fdf21488c1ab43aaadd04583c20d19fe18704
           ssh-key: ${{ secrets.TRADE_STAGING_DEPLOY_KEY }}
           persist-credentials: false
           fetch-depth: 1
@@ -54,11 +54,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Pinned R4A and E6 R4 reconstruction, HM08 A1 A2 LAB
+      - name: Pinned R4A and E6 reconstruction, HM08 A3 IUSQ LAB
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C private-ci rev-parse HEAD)" = 63961015ed6bddc9f31ad90c933031f83b256bcd
+          test "$(git -C private-ci rev-parse HEAD)" = 9e1fdf21488c1ab43aaadd04583c20d19fe18704
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/build_source_writer_overlay_lab.cjs)" = 9f9b81e8861ae51d54a6b9950d46a990e2ca9183
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_writer_supervisor_lab.cjs)" = bb603de29791b436a3f394141ce9d1d83cab2746
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/e6/source_active_coordinator_lab.cjs)" = 290f8b15d711aa43ded151ad21e8b80998481aa4
@@ -77,4 +77,16 @@ jobs:
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/prepare_hm08_a12_native_lab.cjs)" = e9b5630c37e5acca2e390d6564b1aa75b80e8862
           test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a12_credit_tail.inc)" = 35d498242ea819aafa2f9e9f9d3e175c42cc56f1
           test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_hm08_a12_focal_lab.sh)" = f04b259342db66eb6d376e38f75500425859c083
-          bash private-ci/lab/ci/run_d19_hm08_a12_focal_lab.sh
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/prepare_hm08_a3_ledger_lab.cjs)" = caf62812bca9dd583dfa7a29f68c401ea1f1452e
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_iusq_slot.inc)" = 54369d023adc7d370bcb864b958c02040dc57872
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/prepare_hm08_a3_admission_projection_lab.cjs)" = bde1905be1819824cab5052cbf464601b6fbc6a7
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_admission.inc)" = 0025e040f492726bb07e6aa8002aa020ec7aaa9b
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_tr_projection.inc)" = f094bbe7f4f2ea154e6a4b620375ce9e53418e8b
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_bot_witness.inc)" = da51e4b7c5cfb39e77088969c4134794481dcbfc
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_grant.inc)" = 0dff593368c6b36f037192e9c8101367ffb490d5
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/prepare_hm08_a3_v3_lab.cjs)" = c1e7708d64f39c452f0cc8f8df43251f034bb11d
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_v3_basis.inc)" = e41aa8b41def96f7bf977c1c4947b4268de688de
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/hm08_a3_native_case.inc)" = 33f4d42f2eb95b81b75ff2bc710ff4cdf04d0cd6
+          test "$(git -C private-ci rev-parse HEAD:lab/trade-integrated-baseline/successor/hm08/prepare_hm08_a3_native_lab.cjs)" = a2b7f2e8ff4a1ce0b75d4ad1d28a80491068fc5c
+          test "$(git -C private-ci rev-parse HEAD:lab/ci/run_d19_hm08_a3_focal_lab.sh)" = 04446ade705f1bc40c43d6304a93ad38d7c19197
+          bash private-ci/lab/ci/run_d19_hm08_a3_focal_lab.sh
